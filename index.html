@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#143f35">
+  <meta name="description" content="Hostel Khata helps roommates track shared expenses, split costs in PKR, record repayments, and print monthly reports.">
+  <title>Hostel Khata — Shared expenses, sorted.</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23143d30'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial' font-size='34' font-weight='bold' fill='%23d5e99e'%3EH%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="ledger.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <!-- Local SVG icons: no icon package, internet connection, or API key needed. -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="icon-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="icon-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/></symbol>
+    <symbol id="icon-receipt" viewBox="0 0 24 24"><path d="M5 3l2 1 2-1 3 1 3-1 2 1 2-1v18l-2-1-2 1-3-1-3 1-2-1-2 1zM9 8h6M9 12h6M9 16h3"/></symbol>
+    <symbol id="icon-transfer" viewBox="0 0 24 24"><path d="M4 7h16m-5-5 5 5-5 5M20 17H4m5-5-5 5 5 5"/></symbol>
+    <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 3v18h17M9 16v-5m5 5V7m5 9V4"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="m15 4 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14z"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-wallet" viewBox="0 0 24 24"><path d="M20 7V4H6a3 3 0 0 0 0 6h15v10H5a3 3 0 0 1-3-3V7m19 6h-5v4h5"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="icon-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H3V8h18v9h-4M7 14h10v7H7zM17 11h1"/></symbol>
+    <symbol id="icon-archive" viewBox="0 0 24 24"><path d="M3 3h18v5H3zM5 8v13h14V8M9 12h6"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+    <symbol id="icon-leaf" viewBox="0 0 24 24"><path d="M20 3C9 2 3 7 5 14s12 8 15-11ZM5 20l9-10"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#dashboard" aria-label="Hostel Khata home">
+        <span class="brand-mark">H<span>k</span></span>
+        <span><span class="brand-name">Hostel Khata<span class="brand-dot">.</span></span><span class="brand-tagline">Shared living. Clear accounts.</span></span>
+      </a>
+      <div class="sidebar-section-label">YOUR WORKSPACE</div>
+      <nav class="side-nav" aria-label="Pages">
+        <a class="nav-link active" href="#dashboard" data-view="dashboard" aria-current="page"><svg class="nav-icon"><use href="#icon-home"/></svg><span>Dashboard</span></a>
+        <a class="nav-link" href="#roommates" data-view="roommates"><svg class="nav-icon"><use href="#icon-users"/></svg><span>Roommates</span></a>
+        <a class="nav-link" href="#expenses" data-view="expenses"><svg class="nav-icon"><use href="#icon-receipt"/></svg><span>Expenses</span></a>
+        <a class="nav-link" href="#repayments" data-view="repayments"><svg class="nav-icon"><use href="#icon-transfer"/></svg><span>Repayments</span></a>
+        <a class="nav-link" href="#reports" data-view="reports"><svg class="nav-icon"><use href="#icon-chart"/></svg><span>Monthly reports</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-note"><svg><use href="#icon-leaf"/></svg><strong>A good room keeps<br>a good khata.</strong><p>Keep the maths simple.<br>Keep the friendships easy.</p></div>
+        <button type="button" class="workspace-switch" data-action="open-data"><span class="workspace-avatar">HK</span><span><strong id="sidebar-hostel-name">My Hostel</strong><small class="storage-label" id="storage-label">Saved on this browser</small></span></button>
+      </div>
+    </aside>
+
+    <main class="main-shell" id="main-content" tabindex="-1">
+      <header class="topbar">
+        <div class="topbar-copy"><p class="eyebrow" id="today-label"></p><h1 id="page-title">Dashboard</h1></div>
+        <div class="topbar-actions">
+          <button class="button secondary" type="button" data-action="open-data"><svg><use href="#icon-download"/></svg><span>Data & backup</span></button>
+          <button class="button primary" type="button" data-action="add-expense"><svg><use href="#icon-plus"/></svg><span>Add expense</span></button>
+        </div>
+      </header>
+      <div class="workspace">
+        <div id="storage-warning" class="warning-banner" role="alert" hidden></div>
+
+        <section id="view-dashboard" class="view" aria-labelledby="dashboard-heading">
+          <div class="hero-card">
+            <div class="hero-copy"><span class="badge soft">YOUR ROOM. YOUR KHATA.</span><h2 id="dashboard-heading">Shared expenses,<br><span>sorted.</span></h2><p>Every contribution counted. Every balance clear.<br>Make room for the things that matter.</p><button type="button" class="button primary" data-action="add-expense">Add an expense <svg><use href="#icon-arrow"/></svg></button></div>
+            <div class="hero-decoration" aria-hidden="true">
+              <svg viewBox="0 0 310 230" fill="none"><circle cx="158" cy="114" r="99" fill="#DCE8BF"/><circle cx="158" cy="114" r="76" stroke="#B7CA99" stroke-dasharray="4 7"/><g transform="rotate(-9 160 113)"><rect x="85" y="30" width="148" height="175" rx="16" fill="#FFFDF8" stroke="#D3DAC7"/><rect x="104" y="50" width="40" height="40" rx="11" fill="#174C3B"/><path d="m114 70 7 7 13-15" stroke="#DDEDBE" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="104" y="107" width="106" height="7" rx="3.5" fill="#DFE5DA"/><rect x="104" y="126" width="83" height="7" rx="3.5" fill="#DFE5DA"/><path d="M104 149h106" stroke="#E2E5DA"/><rect x="104" y="165" width="46" height="9" rx="4.5" fill="#174C3B"/><rect x="168" y="161" width="42" height="19" rx="9" fill="#E5EECF"/></g><circle cx="244" cy="55" r="23" fill="#174C3B"/><path d="m234 55 7 7 13-14" stroke="#E4EFCB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="65" cy="163" r="19" fill="#F0C977"/><path d="M57 163h16m-8-8v16" stroke="#6B4B1F" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+          <div id="welcome-banner" class="notice-banner"><div><strong>Make yourself at home.</strong><p>Add your roommates to start, or explore a sample khata first.</p></div><div class="button-group"><button class="button secondary small" data-action="load-demo" type="button">Try sample data</button><button class="button primary small" data-action="add-member" type="button">Add roommates</button></div></div>
+          <div class="page-intro"><div><h2>Your room at a glance</h2><p id="dashboard-period"></p></div><span class="badge neutral">All amounts in PKR</span></div>
+          <div class="stats-grid" id="dashboard-stats"></div>
+          <div class="dashboard-grid">
+            <section class="panel"><div class="panel-header"><div><h3>Recent expenses</h3><p>The latest entries in your khata</p></div><a class="text-link" href="#expenses">View all <span aria-hidden="true">↗</span></a></div><div id="recent-expenses"></div></section>
+            <section class="panel"><div class="panel-header"><div><h3>Roommate balances</h3><p>All-time balances after repayments</p></div><svg><use href="#icon-users"/></svg></div><div class="panel-body" id="dashboard-balances"></div></section>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel"><div class="panel-header"><div><h3>Where it went</h3><p id="category-period">Spending this month</p></div><svg><use href="#icon-chart"/></svg></div><div class="panel-body" id="dashboard-categories"></div></section>
+            <section class="panel"><div class="panel-header"><div><h3>A simple way to settle</h3><p>Suggested transfers to clear the balances</p></div><svg><use href="#icon-transfer"/></svg></div><div class="panel-body" id="dashboard-settlements"></div></section>
+          </div>
+        </section>
+
+        <section id="view-roommates" class="view" aria-labelledby="roommates-heading" hidden>
+          <div class="page-intro"><div><h2 id="roommates-heading">The people behind the khata</h2><p>Add your roommates and keep everyone's contribution in view.</p></div><button class="button primary" type="button" data-action="add-member"><svg><use href="#icon-plus"/></svg>Add roommate</button></div>
+          <div class="toolbar"><p class="section-note" id="member-count"></p><label class="checkbox-option"><input type="checkbox" id="show-archived"> Show archived roommates</label></div>
+          <div class="member-grid" id="members-grid"></div>
+          <div class="inline-note"><svg><use href="#icon-info"/></svg><p>When someone moves out, archive them. Their old expenses and balance stay in the khata, and you can still record repayments.</p></div>
+        </section>
+
+        <section id="view-expenses" class="view" aria-labelledby="expenses-heading" hidden>
+          <div class="page-intro"><div><h2 id="expenses-heading">Every rupee, accounted for</h2><p>Record a purchase, choose who paid, and split it among the right people.</p></div><button class="button secondary" data-action="export-expenses" type="button"><svg><use href="#icon-download"/></svg>Export CSV</button></div>
+          <section class="panel">
+            <div class="toolbar expense-toolbar">
+              <div class="field search-field"><label for="expense-search">Search expenses</label><input id="expense-search" type="search" placeholder="Search description or roommate…"></div>
+              <div class="field"><label for="expense-month">Month</label><input id="expense-month" type="month"></div>
+              <div class="field"><label for="expense-category-filter">Category</label><select id="expense-category-filter"><option value="">All categories</option></select></div>
+              <div class="field"><label for="expense-member-filter">Roommate</label><select id="expense-member-filter"><option value="">All roommates</option></select></div>
+              <button class="button ghost small" type="button" data-action="reset-filters">Clear filters</button>
+            </div>
+            <div class="panel-header"><p id="expense-count"></p><strong id="expense-filtered-total"></strong></div>
+            <div id="expenses-table"></div>
+          </section>
+        </section>
+
+        <section id="view-repayments" class="view" aria-labelledby="repayments-heading" hidden>
+          <div class="page-intro"><div><h2 id="repayments-heading">Settle up, stay friends</h2><p>A repayment moves money between roommates; it doesn't add to your spending.</p></div><button class="button primary" type="button" data-action="add-payment"><svg><use href="#icon-plus"/></svg>Record repayment</button></div>
+          <section class="panel"><div class="panel-header"><div><h3>Suggested settlements</h3><p>One possible way to clear all current balances</p></div><span class="badge neutral">All time</span></div><div class="panel-body" id="repayment-settlements"></div></section>
+          <section class="panel"><div class="panel-header"><div><h3>Repayment history</h3><p id="payment-count"></p></div><button class="button secondary small" type="button" data-action="export-payments"><svg><use href="#icon-download"/></svg>Export CSV</button></div><div id="payments-table"></div></section>
+        </section>
+
+        <section id="view-reports" class="view" aria-labelledby="reports-heading" hidden>
+          <div class="page-intro"><div><h2 id="reports-heading">Your monthly room report</h2><p>A clear summary of spending, repayments, and carried-forward balances.</p></div><div class="button-group"><button class="button secondary" type="button" data-action="export-report"><svg><use href="#icon-download"/></svg>Export CSV</button><button class="button primary" type="button" data-action="print-report"><svg><use href="#icon-print"/></svg>Print report</button></div></div>
+          <div class="report-toolbar toolbar"><div class="field"><label for="report-month">Report month</label><input id="report-month" type="month" required></div><p class="section-note">Positive balance = should receive. Negative balance = owes.</p></div>
+          <section class="panel report-overview"><div class="panel-header"><div><p class="eyebrow" id="report-hostel-name">My Hostel</p><h3 id="report-period"></h3></div><span class="badge neutral">PKR · Pakistani rupees</span></div><div class="panel-body"><div class="stats-grid" id="report-stats"></div></div></section>
+          <section class="panel"><div class="panel-header"><div><h3>Roommate statement</h3><p>Opening balance + paid − share + repayments sent − repayments received = closing balance</p></div></div><div id="report-table"></div><p class="report-note">Opening balances include all activity before this month. Closing balances include activity up to the end of this month.</p></section>
+          <div class="dashboard-grid"><section class="panel"><div class="panel-header"><h3>Spending by category</h3></div><div class="panel-body" id="report-categories"></div></section><section class="panel"><div class="panel-header"><h3>Report notes</h3></div><div class="panel-body"><p>Expenses are assigned to the month of the expense date. Repayments use their own payment date.</p><p>Archived roommates remain in the statement so historical balances stay accurate.</p><p>Amounts are calculated in whole paise. Any leftover paise from an equal split are distributed one at a time in the selected roommate order.</p></div></section></div>
+        </section>
+
+        <footer class="app-footer"><span>Hostel Khata <span aria-hidden="true">·</span> A little clarity goes a long way.</span><span>Your browser. Your records.</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="member-dialog" class="modal" aria-labelledby="member-dialog-title">
+    <form id="member-form" novalidate>
+      <div class="modal-header"><div><p class="eyebrow">THE ROOM</p><h2 id="member-dialog-title">Add roommate</h2></div><button type="button" class="button icon-button close-button" data-close aria-label="Close dialog"><svg><use href="#icon-close"/></svg></button></div>
+      <div class="modal-body"><div class="form-grid"><div class="field"><label for="member-name">Name <span aria-hidden="true">*</span></label><input id="member-name" name="name" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Ali Khan" required autofocus></div><div class="field"><label for="member-room">Room / nickname <span class="optional">(optional)</span></label><input id="member-room" name="room" type="text" maxlength="40" placeholder="e.g. Room 204"></div></div><p id="member-error" class="form-error" role="alert" hidden></p></div>
+      <div class="modal-footer"><button type="button" class="button secondary" data-close>Cancel</button><button class="button primary" type="submit">Save roommate</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="expense-dialog" class="modal wide" aria-labelledby="expense-dialog-title">
+    <form id="expense-form" novalidate>
+      <div class="modal-header"><div><p class="eyebrow">SHARED SPENDING</p><h2 id="expense-dialog-title">Add expense</h2></div><button type="button" class="button icon-button close-button" data-close aria-label="Close dialog"><svg><use href="#icon-close"/></svg></button></div>
+      <div class="modal-body">
+        <div class="form-grid two-columns">
+          <div class="field full-width"><label for="expense-title">What was it for? <span aria-hidden="true">*</span></label><input id="expense-title" type="text" maxlength="120" placeholder="e.g. Weekly groceries" required autofocus></div>
+          <div class="field"><label for="expense-amount">Total amount (PKR) <span aria-hidden="true">*</span></label><input id="expense-amount" type="text" inputmode="decimal" placeholder="0.00" required aria-describedby="amount-help"><small class="helper-text" id="amount-help">Enter rupees, with up to two decimal places.</small></div>
+          <div class="field"><label for="expense-date">Date <span aria-hidden="true">*</span></label><input id="expense-date" type="date" min="1900-01-01" max="2100-12-31" required></div>
+          <div class="field"><label for="expense-category">Category</label><select id="expense-category"></select></div>
+          <div class="field"><label for="expense-payer">Paid by <span aria-hidden="true">*</span></label><select id="expense-payer" required></select></div>
+          <fieldset class="field full-width split-fieldset"><legend>Split equally between <span aria-hidden="true">*</span></legend><div class="split-controls"><p class="helper-text">Choose only the people sharing this expense.</p><button class="button ghost small" data-action="select-all-splits" type="button">Select all</button></div><div id="expense-splits" class="checkbox-grid"></div></fieldset>
+        </div>
+        <div id="split-preview" class="split-preview" aria-live="polite"></div>
+        <p id="expense-error" class="form-error" role="alert" hidden></p>
+      </div>
+      <div class="modal-footer"><button type="button" class="button secondary" data-close>Cancel</button><button class="button primary" type="submit">Save expense</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="payment-dialog" class="modal" aria-labelledby="payment-dialog-title">
+    <form id="payment-form" novalidate>
+      <div class="modal-header"><div><p class="eyebrow">SETTLE UP</p><h2 id="payment-dialog-title">Record repayment</h2></div><button type="button" class="button icon-button close-button" data-close aria-label="Close dialog"><svg><use href="#icon-close"/></svg></button></div>
+      <div class="modal-body"><div class="form-grid two-columns">
+        <div class="field"><label for="payment-from">Who paid? <span aria-hidden="true">*</span></label><select id="payment-from" required></select></div>
+        <div class="field"><label for="payment-to">Who received it? <span aria-hidden="true">*</span></label><select id="payment-to" required></select></div>
+        <div class="field"><label for="payment-amount">Amount (PKR) <span aria-hidden="true">*</span></label><input id="payment-amount" type="text" inputmode="decimal" placeholder="0.00" required></div>
+        <div class="field"><label for="payment-date">Date <span aria-hidden="true">*</span></label><input id="payment-date" type="date" min="1900-01-01" max="2100-12-31" required></div>
+        <div class="field full-width"><label for="payment-note">Note <span class="optional">(optional)</span></label><input id="payment-note" type="text" maxlength="240" placeholder="e.g. Cash paid after dinner"></div>
+      </div><p class="helper-text">Record money that has already changed hands. This website does not send money.</p><p id="payment-error" class="form-error" role="alert" hidden></p></div>
+      <div class="modal-footer"><button type="button" class="button secondary" data-close>Cancel</button><button class="button primary" type="submit">Save repayment</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="data-dialog" class="modal wide" aria-labelledby="data-dialog-title">
+    <div class="modal-header"><div><p class="eyebrow">YOUR WORKSPACE</p><h2 id="data-dialog-title">Data & backup</h2></div><button type="button" class="button icon-button close-button" data-close aria-label="Close dialog"><svg><use href="#icon-close"/></svg></button></div>
+    <div class="modal-body">
+      <form id="settings-form"><div class="field"><label for="hostel-name">Hostel / flat name</label><div class="settings-row"><input id="hostel-name" type="text" maxlength="60" required><button class="button primary" type="submit">Save name</button></div></div></form>
+      <div class="inline-note"><svg><use href="#icon-info"/></svg><p>Records are saved only in this browser. Other devices have separate records. Download a backup before clearing browser data or moving devices.</p></div>
+      <div class="backup-summary" id="backup-summary"></div>
+      <div class="backup-actions"><div><h3>Keep a copy</h3><p>A JSON backup includes roommates, expenses, repayments, and settings.</p></div><button class="button secondary" type="button" data-action="backup"><svg><use href="#icon-download"/></svg>Download backup</button></div>
+      <div class="backup-actions"><div><h3>Restore a backup</h3><p>Choose a Hostel Khata JSON backup. You'll review it before it replaces this browser's records.</p></div><button class="button secondary" type="button" data-action="import"><svg><use href="#icon-upload"/></svg>Choose backup</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
+      <div class="backup-actions"><div><h3>Explore a sample khata</h3><p>Four roommates, shared expenses, and a repayment to show you how it works.</p></div><button class="button secondary" type="button" data-action="load-demo">Load sample data</button></div>
+      <div class="backup-actions danger-zone"><div><h3>Start a fresh khata</h3><p>Remove all records from this browser. Download a backup first if you want to keep them.</p></div><button class="button danger" type="button" data-action="reset">Clear all records</button></div>
+    </div>
+    <div class="modal-footer"><button class="button primary" type="button" data-close>Done</button></div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="modal" aria-labelledby="confirm-title">
+    <div class="modal-header"><h2 id="confirm-title">Confirm action</h2><button type="button" class="button icon-button close-button" data-close aria-label="Close dialog"><svg><use href="#icon-close"/></svg></button></div>
+    <div class="modal-body"><p id="confirm-message"></p></div><div class="modal-footer"><button class="button secondary" type="button" data-close>Cancel</button><button class="button primary" id="confirm-accept" type="button">Confirm</button></div>
+  </dialog>
+
+  <div id="toast-region" aria-live="polite" aria-atomic="false"></div>
+  <noscript><div class="warning-banner">Please enable JavaScript to use Hostel Khata. The website calculates and saves your records in your browser.</div></noscript>
+</body>
+</html>

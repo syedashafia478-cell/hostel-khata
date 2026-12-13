@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#143f35">
+  <meta name="description" content="Hostel Khata helps roommates track shared expenses, split costs in PKR, record repayments, and print monthly reports.">
+  <title>Hostel Khata — Shared expenses, sorted.</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23143d30'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial' font-size='34' font-weight='bold' fill='%23d5e99e'%3EH%3C/text%3E%3C/svg%3E">
+  <style>
+/* Hostel Khata — no frameworks, fonts, or external stylesheets required. */
+
+:root {
+  color-scheme: light;
+  --page: #f5f6f2;
+  --surface: #ffffff;
+  --surface-soft: #f8faf7;
+  --ink: #202b28;
+  --muted: #6b7771;
+  --border: #e5eae3;
+  --green: #245b45;
+  --green-dark: #143d30;
+  --green-light: #eaf2e9;
+  --lime: #d5e99e;
+  --negative: #a34a37;
+  --negative-soft: #fff0e9;
+  --positive: #27704d;
+  --positive-soft: #e8f4eb;
+  --shadow: 0 3px 15px rgb(32 52 41 / 3%);
+  --radius: 18px;
+  --radius-sm: 11px;
+  font-family: Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  font-size: 14px;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body { margin: 0; color: var(--ink); background: var(--page); line-height: 1.5; }
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+a { color: var(--green); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+button, input, select, textarea, a { outline-offset: 4px; }
+:focus-visible { outline: 3px solid #6d9f6c; }
+button:disabled, input:disabled, select:disabled { cursor: not-allowed; opacity: .52; }
+button[aria-busy="true"] { cursor: progress; }
+[hidden] { display: none !important; }
+h1, h2, h3, h4, p { margin: 0; }
+h1, h2, h3, h4 { color: var(--ink); line-height: 1.25; }
+h1 { font-size: 1.75rem; letter-spacing: -.055em; font-weight: 700; }
+h2 { font-size: 1.24rem; letter-spacing: -.035em; font-weight: 650; }
+h3 { font-size: 1.05rem; letter-spacing: -.02em; font-weight: 650; }
+svg { display: inline-block; width: 20px; height: 20px; flex-shrink: 0; vertical-align: middle; }
+svg:has(use) { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+strong { font-weight: 650; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.skip-link { position: fixed; top: 10px; left: 10px; z-index: 1000; transform: translateY(-150%); background: var(--green-dark); color: white; border-radius: 8px; padding: 12px 18px; font-weight: 600; }
+.skip-link:focus { transform: translateY(0); }
+
+/* The application frame */
+.app-shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+.sidebar { position: sticky; top: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding: 35px 20px 24px; background: var(--green-dark); color: #dbe9df; overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: 11px; padding: 0 7px 38px; color: white; text-decoration: none; }
+.brand > span:last-child { min-width: 0; }
+.brand-mark { width: 39px; height: 39px; flex: 0 0 39px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--lime); color: var(--green-dark); font-size: 20px; font-weight: 800; letter-spacing: -.09em; }
+.brand-mark > span { display: inline; padding-top: 3px; font-size: 17px; }
+.brand-mark svg { width: 23px; height: 23px; }
+.brand-name { display: block; color: white; font-size: 1.14rem; line-height: 1.2; font-weight: 700; letter-spacing: -.03em; }
+.brand-dot { color: var(--lime); }
+.brand-tagline { display: block; margin-top: 5px; color: #a9c3b3; font-size: .65rem; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sidebar-section-label { margin: 0 14px 13px; color: #89a696; font-size: .61rem; font-weight: 600; letter-spacing: .13em; }
+.side-nav { display: flex; flex-direction: column; gap: 7px; }
+.nav-link { display: flex; align-items: center; gap: 12px; min-height: 45px; padding: 12px 14px; border-radius: 10px; color: #bed1c5; text-decoration: none; font-size: .91rem; font-weight: 500; transition: background-color .16s ease, color .16s ease; }
+.nav-link:hover { background: rgb(255 255 255 / 7%); color: white; }
+.nav-link.active, .nav-link[aria-current="page"] { background: var(--lime); color: var(--green-dark); font-weight: 650; }
+.nav-icon { width: 20px; height: 20px; opacity: .9; }
+.sidebar-footer { margin-top: auto; padding: 28px 9px 0; }
+.sidebar-footer p { color: #a9c3b3; font-size: .76rem; line-height: 1.7; }
+.storage-label { display: flex; align-items: center; gap: 8px; color: #dceade; font-size: .78rem; font-weight: 600; margin-bottom: 8px; }
+.storage-label::before { content: ""; display: block; height: 6px; width: 6px; border-radius: 50%; background: #abd389; }
+.sidebar-footer .button { width: 100%; margin-top: 15px; color: #e7f0e8; background: rgb(255 255 255 / 6%); border-color: rgb(255 255 255 / 13%); font-size: .79rem; }
+.sidebar-footer .button:hover { background: rgb(255 255 255 / 12%); }
+.sidebar-note { position: relative; padding: 18px 0 23px; }
+.sidebar-note > svg { width: 24px; height: 24px; color: #bed09e; margin-bottom: 12px; }
+.sidebar-note strong { display: block; color: #dbe7d4; font-size: 1rem; line-height: 1.45; font-weight: 500; letter-spacing: -.02em; }
+.sidebar-note p { margin-top: 10px; font-size: .73rem; line-height: 1.65; }
+.workspace-switch { display: flex; align-items: center; gap: 9px; width: 100%; padding: 17px 0 0; border: 0; border-top: 1px solid rgb(255 255 255 / 13%); background: transparent; color: #dbe9df; text-align: left; }
+.workspace-switch > span:last-child { min-width: 0; }
+.workspace-switch strong { display: block; max-width: 139px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; font-weight: 600; }
+.workspace-switch .storage-label { gap: 5px; margin: 4px 0 0; font-size: .6rem; color: #9fb8a9; font-weight: 400; }
+.workspace-switch .storage-label::before { height: 4px; width: 4px; }
+.workspace-avatar { display: grid; place-items: center; width: 33px; height: 33px; flex: 0 0 33px; border: 1px solid #41624e; border-radius: 9px; background: #2f5140; color: #d6e6c6; font-size: .73rem; font-weight: 600; }
+.workspace-switch:hover .workspace-avatar { background: #42644c; }
+.main-shell { min-width: 0; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 110px; padding: 26px 38px; border-bottom: 1px solid var(--border); background: rgb(255 255 255 / 68%); }
+.eyebrow { display: block; margin-bottom: 5px; color: var(--muted); font-size: .72rem; line-height: 1.5; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; overflow-wrap: anywhere; }
+.topbar-actions, .button-group { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.topbar-actions { justify-content: flex-end; }
+.workspace { max-width: 1510px; margin: 0 auto; padding: 30px 38px 42px; }
+.view { animation: appear .18s ease-out; }
+.view > * + * { margin-top: 24px; }
+.page-intro { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.page-intro h2 { font-size: 1.5rem; }
+.page-intro p { margin-top: 6px; color: var(--muted); font-size: .89rem; max-width: 720px; }
+.mobile-brand { display: none; }
+.text-link { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: .76rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.text-link:hover { text-decoration: underline; }
+.app-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--border); color: #8d978a; font-size: .68rem; }
+
+/* Dashboard overview */
+.hero-card { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; min-height: 270px; padding: 29px 34px; border: 1px solid #dce6d2; border-radius: var(--radius); background: #eaf1df; }
+.hero-copy { position: relative; z-index: 1; max-width: 580px; }
+.hero-copy .eyebrow { color: #577052; }
+.hero-copy h2 { margin-top: 11px; color: #244632; font-size: clamp(2rem, 3.3vw, 2.86rem); font-weight: 650; line-height: 1.12; letter-spacing: -.05em; }
+.hero-copy h2 span { color: #56754b; }
+.hero-copy > .badge { padding: 0; background: transparent; color: #687c56; font-size: .63rem; letter-spacing: .1em; }
+.hero-copy p { max-width: 500px; margin-top: 10px; color: #63725a; font-size: .88rem; }
+.hero-copy .button-group { margin-top: 18px; }
+.hero-copy > .button { margin-top: 19px; padding: 10px 14px; font-size: .77rem; }
+.hero-decoration { position: relative; display: flex; align-items: center; justify-content: center; width: 260px; min-width: 230px; align-self: center; margin-left: 18px; color: #3d6445; }
+.hero-decoration > svg { width: 250px; height: 190px; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
+.stat-card { position: relative; min-width: 0; padding: 21px 21px 18px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow); }
+.stat-label { color: var(--muted); font-size: .8rem; line-height: 1.4; padding-right: 29px; }
+.stat-value { display: block; margin-top: 13px; font-size: clamp(1.45rem, 2vw, 2rem); font-weight: 650; letter-spacing: -.055em; line-height: 1.2; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.stat-foot { display: block; margin-top: 9px; color: #89918b; font-size: .72rem; }
+.stat-icon { position: absolute; top: 18px; right: 18px; color: #7b8f7b; }
+.stat-icon svg { width: 19px; height: 19px; }
+.dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: 22px; }
+.panel { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+.panel-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 21px 23px; border-bottom: 1px solid var(--border); }
+.panel-header h2 { font-size: 1.05rem; letter-spacing: -.025em; }
+.panel-header p { margin-top: 4px; color: var(--muted); font-size: .78rem; }
+.panel-body { padding: 21px 23px; }
+.panel-body > p { color: var(--muted); font-size: .83rem; line-height: 1.7; }
+.panel-body > p + p { margin-top: 12px; }
+.panel .section-note { padding: 0 23px 20px; }
+.balance-list { display: flex; flex-direction: column; }
+.balance-row { display: flex; align-items: center; gap: 11px; padding: 15px 0; }
+.balance-row:first-child { padding-top: 0; }
+.balance-row:last-child { padding-bottom: 0; }
+.balance-row + .balance-row { border-top: 1px solid #f0f2ee; }
+.balance-row > .amount, .balance-row > .badge, .balance-row > .balance-amount { margin-left: auto; flex-shrink: 0; text-align: right; }
+.person-meta { min-width: 0; }
+.person-name { display: block; font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.person-subtitle { display: block; margin-top: 2px; color: var(--muted); font-size: .76rem; }
+.balance-amount { font-size: .91rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.balance-amount small { display: block; margin-top: 2px; font-size: .69rem; font-weight: 400; color: var(--muted); }
+.category-list { display: flex; flex-direction: column; gap: 18px; }
+.category-row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: .83rem; }
+.category-row > :last-child { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.category-track { height: 7px; overflow: hidden; border-radius: 20px; background: #f0f3eb; }
+.category-fill { height: 100%; border-radius: inherit; background: #638769; min-width: 0; transition: width .2s ease; }
+.category-fill.tone-0 { background: #4b7559; }
+.category-fill.tone-1 { background: #9fb976; }
+.category-fill.tone-2 { background: #d0b679; }
+.category-fill.tone-3 { background: #87a9a2; }
+.category-fill.tone-4 { background: #b4a1b0; }
+.category-fill.tone-5 { background: #c4a789; }
+.category-fill.tone-6 { background: #81968a; }
+
+/* Controls and forms */
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 10px 16px; border: 1px solid transparent; border-radius: 9px; background: var(--surface); color: var(--ink); font-size: .84rem; line-height: 1.2; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease; }
+.button svg { width: 17px; height: 17px; }
+.button.primary { border-color: var(--green); background: var(--green); color: white; box-shadow: 0 2px 3px rgb(25 67 43 / 7%); }
+.button.primary:hover { background: #1a4835; border-color: #1a4835; }
+.button.secondary { border-color: #dde4da; background: white; color: #405545; }
+.button.secondary:hover { background: #f2f5ef; border-color: #cad7c8; }
+.button.ghost { background: transparent; color: var(--green); }
+.button.ghost:hover { background: var(--green-light); }
+.button.danger { background: #fff6f1; border-color: #efd8cc; color: #a54b36; }
+.button.danger:hover { background: #fce9de; border-color: #e0beac; }
+.button.small { min-height: 32px; padding: 7px 11px; font-size: .77rem; border-radius: 7px; }
+.button.icon-button, .icon-button { display: inline-grid; place-items: center; width: 34px; height: 34px; min-height: 34px; padding: 6px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #68776b; }
+.icon-button:hover { background: #eff4eb; color: var(--green-dark); }
+.icon-button.danger:hover { color: var(--negative); background: var(--negative-soft); }
+.icon-button svg { width: 17px; height: 17px; }
+.toolbar, .report-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 13px; }
+.toolbar { padding: 17px 20px; border-bottom: 1px solid var(--border); background: #fdfefc; }
+.toolbar .field { min-width: 135px; flex: 1 1 135px; }
+.toolbar .search-field { flex: 2 1 235px; }
+.toolbar > .button { margin-bottom: 1px; }
+.field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.field > label, .field > .field-label { display: block; color: #4f5d53; font-size: .78rem; font-weight: 600; }
+input:not([type="checkbox"]):not([type="radio"]), select, textarea { width: 100%; min-height: 42px; border: 1px solid #dbe3d7; border-radius: 8px; padding: 10px 12px; background: white; color: var(--ink); font-size: .86rem; line-height: 1.45; box-shadow: 0 1px 1px rgb(30 53 29 / 2%); }
+input::placeholder, textarea::placeholder { color: #9aa297; }
+input:hover, select:hover, textarea:hover { border-color: #b9cbb4; }
+input:focus, select:focus, textarea:focus { border-color: #70946c; outline: 3px solid rgb(127 161 106 / 15%); outline-offset: 0; }
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #b75d48; }
+input[type="date"], input[type="month"] { min-width: 0; appearance: auto; }
+input[type="checkbox"], input[type="radio"] { width: 17px; height: 17px; margin: 0; accent-color: var(--green); flex-shrink: 0; }
+textarea { resize: vertical; min-height: 85px; }
+select { padding-right: 26px; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend { margin-bottom: 10px; padding: 0; color: #4f5d53; font-size: .78rem; font-weight: 600; }
+.form-grid { display: grid; gap: 18px; }
+.form-grid.two-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.field.full-width, .form-grid > .full-width { grid-column: 1 / -1; }
+.optional { color: #8a9584; font-weight: 400; }
+.settings-row { display: flex; align-items: center; gap: 9px; }
+.settings-row input { min-width: 0; flex: 1; }
+.settings-row .button { flex-shrink: 0; }
+.split-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: -7px; margin-bottom: 5px; }
+.split-controls .button { flex-shrink: 0; }
+.split-fieldset legend { padding-bottom: 4px; }
+.helper-text { color: var(--muted); font-size: .74rem; line-height: 1.55; }
+.form-error { margin: 13px 0 0; padding: 10px 13px; border-radius: 8px; border: 1px solid #f2d4c8; background: #fff4ef; color: #9c4632; font-size: .81rem; }
+.checkbox-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.checkbox-option { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; color: #526050; font-size: .83rem; overflow-wrap: anywhere; cursor: pointer; }
+.checkbox-option:has(input:checked) { background: #f0f5e9; border-color: #b7cda6; color: #2b5634; }
+.checkbox-option:hover { border-color: #a5bc98; }
+.checkbox-option span { min-width: 0; }
+.inline-note, .notice-banner, .warning-banner { display: flex; align-items: flex-start; gap: 10px; border: 1px solid #dbe6d2; border-radius: 10px; padding: 13px 15px; background: #f1f6eb; color: #586b4c; font-size: .8rem; line-height: 1.6; }
+.inline-note svg, .notice-banner svg, .warning-banner svg { width: 18px; height: 18px; margin-top: 2px; }
+.warning-banner { background: #fff6e9; border-color: #ecdab7; color: #82612e; }
+.notice-banner p, .warning-banner p { min-width: 0; }
+.notice-banner > div:first-child { flex: 1; }
+.notice-banner > .button-group { align-self: center; flex-shrink: 0; }
+.notice-banner > div > p { margin-top: 2px; }
+.notice-banner .button, .warning-banner .button { margin-left: auto; align-self: center; }
+.section-note, .report-note { color: var(--muted); font-size: .77rem; line-height: 1.65; }
+.section-note + .section-note { margin-top: 7px; }
+.split-preview { margin-top: 17px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border); background: #f7faf4; }
+.split-preview h3 { margin-bottom: 10px; font-size: .84rem; }
+.split-row { display: flex; justify-content: space-between; gap: 15px; padding: 5px 0; color: #5a6954; font-size: .8rem; }
+.split-row > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.split-row > :last-child { flex-shrink: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Tables, names, and values */
+.table-wrap { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .84rem; }
+.data-table th { background: #fbfcf9; padding: 13px 20px; border-bottom: 1px solid var(--border); color: #7d887a; font-size: .69rem; font-weight: 600; letter-spacing: .035em; text-transform: uppercase; white-space: nowrap; }
+.data-table td { padding: 16px 20px; border-bottom: 1px solid #edf0e9; vertical-align: middle; }
+.data-table tbody tr:last-child td { border-bottom: 0; }
+.data-table tbody tr:hover { background: #fcfdf9; }
+.data-table .date { color: var(--muted); font-size: .78rem; white-space: nowrap; }
+.data-table .cell-title { display: block; max-width: 330px; font-weight: 600; overflow-wrap: anywhere; }
+.data-table .cell-subtitle, .data-table small { display: block; margin-top: 3px; color: var(--muted); font-size: .73rem; }
+.data-table .numeric, .data-table .text-right { text-align: right; }
+.data-table tfoot td { border-top: 1px solid var(--border); background: #f7faf2; font-weight: 650; }
+.row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 3px; }
+.amount { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.amount.positive, .positive:not(.badge) { color: var(--positive); }
+.amount.negative, .negative:not(.badge) { color: var(--negative); }
+.badge { display: inline-flex; align-items: center; justify-content: center; gap: 5px; width: fit-content; padding: 4px 9px; border-radius: 6px; font-size: .69rem; line-height: 1.4; font-weight: 600; white-space: nowrap; background: #eff2ec; color: #687960; }
+.badge.positive { background: var(--positive-soft); color: var(--positive); }
+.badge.negative { background: var(--negative-soft); color: var(--negative); }
+.badge.neutral { background: #eff1ef; color: #737d73; }
+.badge.soft { background: #f0f4e7; color: #69814e; }
+.avatar { display: grid; place-items: center; width: 39px; height: 39px; flex: 0 0 39px; border-radius: 12px; background: #e9efda; color: #627940; font-size: .8rem; line-height: 1; font-weight: 650; text-transform: uppercase; }
+.avatar.tone-0 { background: #e7edcf; color: #687d36; }
+.avatar.tone-1 { background: #e0ece6; color: #4b7963; }
+.avatar.tone-2 { background: #f2e8d8; color: #a17f4c; }
+.avatar.tone-3 { background: #e5e9f0; color: #667d99; }
+.avatar.tone-4 { background: #eee3e8; color: #95667d; }
+.avatar.tone-5 { background: #eeeae2; color: #887968; }
+.empty-state { padding: 42px 24px; text-align: center; }
+.empty-state .empty-icon { display: inline-grid; place-items: center; width: 58px; height: 58px; margin-bottom: 17px; background: #f0f5e9; color: #7d9872; border-radius: 17px; }
+.empty-state .empty-icon svg, .empty-state > svg { width: 27px; height: 27px; }
+.empty-state > svg { margin-bottom: 17px; color: #819778; }
+.empty-state h3 { font-size: 1.05rem; }
+.empty-state p { max-width: 380px; margin: 8px auto 0; color: var(--muted); font-size: .82rem; line-height: 1.65; }
+.empty-state .button { margin-top: 18px; }
+
+/* Roommate cards and settlement suggestions */
+.member-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.member-card { padding: 22px; border: 1px solid var(--border); border-radius: var(--radius); background: white; box-shadow: var(--shadow); min-width: 0; }
+.member-card.archived { background: #fcfcf9; }
+.member-header { display: flex; align-items: center; gap: 12px; }
+.member-header .avatar { width: 44px; height: 44px; flex-basis: 44px; border-radius: 13px; }
+.member-header .person-meta { flex: 1; }
+.member-stats .helper-text, .member-stats strong { display: block; }
+.member-stats strong { margin-top: 5px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.member-balance { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 18px; }
+.member-details { min-width: 0; flex: 1; }
+.member-details h3 { font-size: .99rem; overflow-wrap: anywhere; }
+.member-details p { margin-top: 4px; color: var(--muted); font-size: .78rem; overflow-wrap: anywhere; }
+.member-header > .badge { flex-shrink: 0; }
+.member-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; padding: 20px 0; margin-top: 20px; border-top: 1px solid var(--border); }
+.member-stats dt, .member-stats .label { display: block; color: var(--muted); font-size: .74rem; margin-bottom: 5px; }
+.member-stats dd, .member-stats .value { display: block; margin: 0; font-size: .97rem; font-weight: 600; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.member-stats .full-width { grid-column: 1 / -1; }
+.member-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 14px; border-top: 1px solid var(--border); }
+.member-actions > :last-child { margin-left: auto; }
+.settlement-list { display: grid; gap: 12px; }
+.settlement-card { display: flex; align-items: center; gap: 15px; padding: 16px 18px; border: 1px solid #e1e9d9; border-radius: 12px; background: #fbfdf7; }
+.settlement-people { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; min-width: 0; font-size: .88rem; font-weight: 600; }
+.settlement-people span { overflow-wrap: anywhere; }
+.settlement-people svg { width: 16px; height: 16px; color: #95a28b; }
+.settlement-amount { margin-left: auto; white-space: nowrap; font-size: .98rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.settlement-card > .button { flex-shrink: 0; }
+.report-toolbar { justify-content: space-between; }
+.report-toolbar .field { min-width: 190px; }
+.report-overview { display: block; }
+.report-overview .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.report-overview .stat-card { box-shadow: none; }
+.report-note { margin-top: 16px; }
+.panel > .report-note { padding: 0 21px 20px; }
+.report-note strong { color: #4e614b; }
+.backup-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.backup-summary > div { padding: 13px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-soft); text-align: center; }
+.backup-summary strong { display: block; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.backup-summary span { display: block; margin-top: 3px; color: var(--muted); font-size: .72rem; }
+.backup-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; margin-top: 21px; padding-top: 21px; border-top: 1px solid var(--border); }
+.backup-actions > div { flex: 1 1 220px; }
+.backup-actions h3 { font-size: .92rem; }
+.backup-actions p { margin-top: 6px; color: var(--muted); font-size: .78rem; line-height: 1.6; }
+.backup-actions > .button { flex-shrink: 0; font-size: .77rem; }
+.danger-zone { margin-top: 24px; }
+.danger-zone h3 { color: #a3503e; }
+.modal-body > .form-grid + .helper-text { margin-top: 17px; }
+
+/* Native dialogs keep keyboard focus inside the form. */
+dialog.modal { width: min(540px, calc(100% - 32px)); max-height: calc(100dvh - 40px); margin: auto; padding: 0; border: 1px solid #e0e7da; border-radius: 18px; background: white; color: var(--ink); box-shadow: 0 20px 100px rgb(15 40 28 / 20%); overflow: auto; overscroll-behavior: contain; }
+dialog.modal.wide { width: min(680px, calc(100% - 32px)); }
+dialog.modal::backdrop { background: rgb(20 40 29 / 42%); backdrop-filter: blur(3px); }
+.modal-header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 22px 25px 18px; background: white; border-bottom: 1px solid var(--border); }
+.modal-title { font-size: 1.2rem; font-weight: 650; letter-spacing: -.03em; }
+.modal-header p { margin-top: 5px; color: var(--muted); font-size: .8rem; }
+.close-button { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; padding: 4px; border: 0; border-radius: 7px; background: #f3f6ee; color: #7c8a73; }
+.close-button:hover { background: #e8efdf; color: #3d5533; }
+.close-button svg { width: 18px; height: 18px; }
+.modal-body { padding: 23px 25px; }
+.modal-body > p { color: #61705a; font-size: .86rem; line-height: 1.7; }
+.modal-body > * + .inline-note, .modal-body > * + .warning-banner { margin-top: 18px; }
+.modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 18px 25px 22px; border-top: 1px solid var(--border); background: #fcfdf9; }
+.modal-footer .helper-text { margin-right: auto; }
+#toast-region { position: fixed; bottom: 25px; right: 25px; z-index: 100; display: grid; gap: 9px; width: min(390px, calc(100% - 36px)); pointer-events: none; }
+.toast { display: flex; align-items: center; gap: 11px; padding: 15px 18px; border: 1px solid #cbdcc4; border-radius: 12px; background: #f4faed; box-shadow: 0 7px 30px rgb(41 63 33 / 12%); color: #3e6439; font-size: .84rem; animation: appear .2s ease-out; overflow-wrap: anywhere; pointer-events: auto; }
+.toast.error { background: #fff4ed; border-color: #ebc8b9; color: #a65037; }
+.dialog-toast { margin-bottom: 14px; box-shadow: none; }
+.toast svg { width: 19px; height: 19px; }
+
+@keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Smaller laptop layouts */
+@media (max-width: 1200px) {
+  .app-shell { grid-template-columns: 214px minmax(0, 1fr); }
+  .sidebar { padding-left: 15px; padding-right: 15px; }
+  .topbar { padding: 24px 27px; }
+  .workspace { padding: 26px 27px 38px; }
+  .stat-card { padding: 19px 17px 17px; }
+  .stat-icon { right: 14px; }
+  .member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-decoration { width: 215px; min-width: 200px; }
+  .hero-decoration > svg { width: 215px; height: 165px; }
+  .data-table th, .data-table td { padding-left: 16px; padding-right: 16px; }
+}
+
+@media (max-width: 1000px) {
+  .app-shell { grid-template-columns: 195px minmax(0, 1fr); }
+  .sidebar { padding-left: 13px; padding-right: 13px; }
+  .brand { gap: 8px; padding-left: 3px; padding-right: 3px; }
+  .brand-name { font-size: 1.03rem; }
+  .brand-tagline { font-size: .56rem; letter-spacing: -.03em; }
+  .nav-link { gap: 9px; padding: 11px; font-size: .86rem; }
+  .topbar { padding-left: 24px; padding-right: 24px; }
+  .workspace { padding-left: 24px; padding-right: 24px; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-value { font-size: 1.9rem; }
+  .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-card { padding: 25px; }
+  .hero-decoration { width: 175px; min-width: 160px; margin-left: 7px; }
+  .hero-decoration > svg { width: 175px; height: 145px; }
+  .topbar-actions .button { padding: 9px 11px; font-size: .77rem; }
+  .report-overview .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .report-overview .stat-value { font-size: 1.5rem; }
+}
+
+/* Phones and small tablets use a compact horizontal navigation. */
+@media (max-width: 760px) {
+  :root { font-size: 14px; }
+  .app-shell { display: block; }
+  .sidebar { position: relative; height: auto; min-height: 0; padding: 17px 18px 11px; overflow: visible; }
+  .brand { padding: 0 3px 17px; gap: 10px; }
+  .brand-mark { width: 33px; height: 33px; flex-basis: 33px; border-radius: 10px; }
+  .brand-mark svg { width: 21px; height: 21px; }
+  .brand-name { font-size: 1.09rem; }
+  .brand-tagline { margin-top: 3px; font-size: .66rem; }
+  .side-nav { flex-direction: row; gap: 5px; max-width: 100%; overflow-x: auto; padding-bottom: 3px; scrollbar-width: none; }
+  .side-nav::-webkit-scrollbar { display: none; }
+  .nav-link { min-height: 39px; padding: 10px 12px; flex-shrink: 0; gap: 7px; border-radius: 8px; font-size: .77rem; white-space: nowrap; }
+  .nav-link svg, .nav-icon { width: 16px; height: 16px; }
+  .sidebar-footer { display: none; }
+  .sidebar-section-label { display: none; }
+  .mobile-brand { display: flex; }
+  .topbar { min-height: 91px; padding: 21px 20px; gap: 12px; }
+  .topbar .eyebrow { font-size: .65rem; margin-bottom: 4px; }
+  h1 { font-size: 1.55rem; }
+  .topbar-actions { gap: 6px; }
+  .topbar-actions .button { min-height: 36px; padding: 9px 10px; font-size: .75rem; gap: 6px; }
+  .workspace { padding: 22px 20px 34px; }
+  .view > * + * { margin-top: 20px; }
+  .page-intro { align-items: flex-start; flex-wrap: wrap; gap: 14px; }
+  .page-intro h2 { font-size: 1.33rem; }
+  .page-intro p { font-size: .82rem; }
+  .hero-card { min-height: 250px; padding: 23px; border-radius: 14px; }
+  .hero-copy h2 { font-size: 2.2rem; }
+  .hero-copy p { font-size: .83rem; max-width: 430px; }
+  .stats-grid { gap: 11px; }
+  .stat-card { padding: 18px 16px 16px; border-radius: 12px; }
+  .stat-label { font-size: .73rem; padding-right: 18px; }
+  .stat-value { margin-top: 13px; font-size: 1.7rem; }
+  .stat-foot { margin-top: 7px; font-size: .66rem; }
+  .stat-icon { top: 16px; right: 12px; }
+  .stat-icon svg { width: 16px; height: 16px; }
+  .panel { border-radius: 14px; }
+  .panel-header { padding: 18px; }
+  .panel-header h2 { font-size: 1rem; }
+  .panel-body { padding: 19px 18px; }
+  .panel .section-note { padding-left: 18px; padding-right: 18px; }
+  .toolbar { padding: 15px; gap: 11px; }
+  .toolbar .search-field { flex-basis: 100%; }
+  .data-table th { padding: 12px 16px; }
+  .data-table td { padding: 14px 16px; }
+  .member-grid { gap: 14px; }
+  .member-card { padding: 18px; border-radius: 14px; }
+  .member-stats { gap: 10px; }
+  .member-stats dd, .member-stats .value { font-size: .9rem; }
+  .member-actions .button { padding-left: 9px; padding-right: 9px; }
+  .report-overview .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report-overview .stat-card { padding: 15px 12px; }
+  .report-overview .stat-label { padding-right: 0; font-size: .69rem; }
+  .report-overview .stat-value { font-size: 1.2rem; margin-top: 10px; }
+  .report-overview .stat-icon { display: none; }
+  .report-toolbar { gap: 13px; }
+  .settlement-card { flex-wrap: wrap; gap: 12px; padding: 15px; }
+  .settlement-people { flex: 1; }
+  .settlement-amount { font-size: .9rem; }
+  .settlement-card > .button { width: 100%; }
+  #toast-region { bottom: 18px; right: 18px; }
+  .notice-banner { flex-wrap: wrap; gap: 13px; }
+  .notice-banner > div:first-child { flex-basis: 100%; }
+  .notice-banner > .button-group { flex-wrap: wrap; width: 100%; }
+  .app-footer { flex-wrap: wrap; gap: 5px; line-height: 1.7; }
+}
+
+@media (max-width: 480px) {
+  .topbar { padding: 19px 16px; }
+  .topbar-copy { min-width: 0; }
+  .topbar-actions { max-width: 52%; }
+  .topbar-actions .button { font-size: .7rem; padding: 8px; }
+  .topbar-actions .button svg { width: 15px; height: 15px; }
+  .workspace { padding: 18px 16px 32px; }
+  .hero-card { padding: 21px; }
+  .hero-copy h2 { max-width: 280px; font-size: 2.12rem; }
+  .hero-decoration { display: none; }
+  .hero-copy p { font-size: .79rem; }
+  .hero-copy .button { font-size: .76rem; }
+  .stats-grid { gap: 10px; }
+  .stat-card { padding: 16px 13px; }
+  .stat-value { font-size: 1.46rem; }
+  .stat-label { min-height: 29px; font-size: .71rem; }
+  .stat-icon { top: 15px; right: 11px; }
+  .stat-icon svg { width: 15px; height: 15px; }
+  .member-grid { grid-template-columns: minmax(0, 1fr); }
+  .member-card { padding: 20px; }
+  .member-stats dd, .member-stats .value { font-size: 1.05rem; }
+  .form-grid.two-columns { grid-template-columns: minmax(0, 1fr); }
+  .checkbox-grid { grid-template-columns: minmax(0, 1fr); }
+  .form-grid { gap: 16px; }
+  dialog.modal, dialog.modal.wide { width: calc(100% - 22px); max-height: calc(100dvh - 24px); border-radius: 14px; }
+  .modal-header { padding: 19px 19px 16px; }
+  .modal-body { padding: 20px 19px; }
+  .modal-footer { flex-wrap: wrap; padding: 16px 19px 19px; }
+  .modal-footer .helper-text { flex-basis: 100%; }
+  .modal-footer .button { min-width: 93px; }
+  .modal-title { font-size: 1.12rem; }
+  .balance-row { gap: 9px; }
+  .person-name { font-size: .84rem; }
+  .balance-row .amount { font-size: .81rem; }
+  .balance-row .avatar { width: 35px; height: 35px; flex-basis: 35px; border-radius: 10px; }
+  .report-overview .stats-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .report-overview .stat-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 15px; padding: 15px 16px; }
+  .report-overview .stat-label { min-height: 0; font-size: .77rem; }
+  .report-overview .stat-value { margin-top: 0; font-size: 1.26rem; text-align: right; }
+  .report-overview .stat-foot { grid-column: 1 / -1; }
+  .report-toolbar .field { flex-basis: 100%; }
+  .report-toolbar .button-group { width: 100%; }
+  .report-toolbar .button-group .button { flex: 1; }
+  .notice-banner, .warning-banner { flex-wrap: wrap; }
+  .notice-banner .button, .warning-banner .button { margin-left: 0; }
+  .notice-banner .button-group .button { flex: 1; }
+  .split-controls { align-items: flex-start; }
+  .settings-row { flex-wrap: wrap; }
+  .settings-row input { flex-basis: 100%; }
+  .backup-actions { gap: 13px; }
+  .backup-actions > .button { width: 100%; }
+  .empty-state { padding: 35px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Print is deliberately limited to the selected monthly report. */
+@media print {
+  @page { size: A4 landscape; margin: 13mm; }
+  :root { font-size: 10pt; }
+  body { background: white !important; color: #111; }
+  .app-shell { display: block; min-height: auto; }
+  .sidebar, .topbar, .skip-link, .mobile-brand, .app-footer, dialog, #toast-region, .notice-banner, .warning-banner,
+  .button, .button-group, .toolbar, .report-toolbar, .row-actions, form, .form-grid { display: none !important; }
+  .workspace { max-width: none; margin: 0; padding: 0; }
+  .view, .view[hidden] { display: none !important; }
+  #view-reports, #view-reports[hidden] { display: block !important; }
+  #view-reports > * + * { margin-top: 15px; }
+  .page-intro h2 { font-size: 20pt; }
+  .page-intro p { color: #444; font-size: 10pt; }
+  .panel, .stat-card { box-shadow: none !important; border-color: #ccc; background: white !important; break-inside: avoid; }
+  .panel { border-radius: 0; overflow: visible; }
+  .panel-header { padding: 12px 14px; }
+  .panel-body { padding: 12px 14px; }
+  .table-wrap { overflow: visible; }
+  .data-table { font-size: 9pt; width: 100%; }
+  .data-table th { font-size: 8pt; color: #333; background: #eee !important; padding: 9px 10px; }
+  .data-table td { padding: 9px 10px; }
+  .data-table thead { display: table-header-group; }
+  .data-table tr { break-inside: avoid; }
+  .data-table tfoot td { background: #f3f3f3 !important; }
+  .report-overview { display: block; }
+  .report-overview .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .report-overview .stat-card { display: block; padding: 13px 16px; }
+  .report-overview .stat-label { color: #444; }
+  .report-overview .stat-value { font-size: 19pt; margin-top: 8px; text-align: left; }
+  .report-note, .section-note { font-size: 8.5pt; color: #444; }
+  .amount.positive, .amount.negative { color: #111; }
+  a { color: inherit; text-decoration: none; }
+  .badge { border: 1px solid #ccc; color: #333 !important; background: white !important; }
+}
+
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <!-- Local SVG icons: no icon package, internet connection, or API key needed. -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="icon-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="icon-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/></symbol>
+    <symbol id="icon-receipt" viewBox="0 0 24 24"><path d="M5 3l2 1 2-1 3 1 3-1 2 1 2-1v18l-2-1-2 1-3-1-3 1-2-1-2 1zM9 8h6M9 12h6M9 16h3"/></symbol>
+    <symbol id="icon-transfer" viewBox="0 0 24 24"><path d="M4 7h16m-5-5 5 5-5 5M20 17H4m5-5-5 5 5 5"/></symbol>
+    <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 3v18h17M9 16v-5m5 5V7m5 9V4"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="m15 4 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14z"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-wallet" viewBox="0 0 24 24"><path d="M20 7V4H6a3 3 0 0 0 0 6h15v10H5a3 3 0 0 1-3-3V7m19 6h-5v4h5"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="icon-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H3V8h18v9h-4M7 14h10v7H7zM17 11h1"/></symbol>
+    <symbol id="icon-archive" viewBox="0 0 24 24"><path d="M3 3h18v5H3zM5 8v13h14V8M9 12h6"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+    <symbol id="icon-leaf" viewBox="0 0 24 24"><path d="M20 3C9 2 3 7 5 14s12 8 15-11ZM5 20l9-10"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#dashboard" aria-label="Hostel Khata home">
+        <span class="brand-mark">H<span>k</span></span>
+        <span><span class="brand-name">Hostel Khata<span class="brand-dot">.</span></span><span class="brand-tagline">Shared living. Clear accounts.</span></span>
+      </a>
+      <div class="sidebar-section-label">YOUR WORKSPACE</div>
+      <nav class="side-nav" aria-label="Pages">
+        <a class="nav-link active" href="#dashboard" data-view="dashboard" aria-current="page"><svg class="nav-icon"><use href="#icon-home"/></svg><span>Dashboard</span></a>
+        <a class="nav-link" href="#roommates" data-view="roommates"><svg class="nav-icon"><use href="#icon-users"/></svg><span>Roommates</span></a>
+        <a class="nav-link" href="#expenses" data-view="expenses"><svg class="nav-icon"><use href="#icon-receipt"/></svg><span>Expenses</span></a>
+        <a class="nav-link" href="#repayments" data-view="repayments"><svg class="nav-icon"><use href="#icon-transfer"/></svg><span>Repayments</span></a>
+        <a class="nav-link" href="#reports" data-view="reports"><svg class="nav-icon"><use href="#icon-chart"/></svg><span>Monthly reports</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-note"><svg><use href="#icon-leaf"/></svg><strong>A good room keeps<br>a good khata.</strong><p>Keep the maths simple.<br>Keep the friendships easy.</p></div>
+        <button type="button" class="workspace-switch" data-action="open-data"><span class="workspace-avatar">HK</span><span><strong id="sidebar-hostel-name">My Hostel</strong><small class="storage-label" id="storage-label">Saved on this browser</small></span></button>
+      </div>
+    </aside>
+
+    <main class="main-shell" id="main-content" tabindex="-1">
+      <header class="topbar">
+        <div class="topbar-copy"><p class="eyebrow" id="today-label"></p><h1 id="page-title">Dashboard</h1></div>
+        <div class="topbar-actions">
+          <button class="button secondary" type="button" data-action="open-data"><svg><use href="#icon-download"/></svg><span>Data & backup</span></button>
+          <button class="button primary" type="button" data-action="add-expense"><svg><use href="#icon-plus"/></svg><span>Add expense</span></button>
+        </div>
+      </header>
+      <div class="workspace">
+        <div id="storage-warning" class="warning-banner" role="alert" hidden></div>
+
+        <section id="view-dashboard" class="view" aria-labelledby="dashboard-heading">
+          <div class="hero-card">
+            <div class="hero-copy"><span class="badge soft">YOUR ROOM. YOUR KHATA.</span><h2 id="dashboard-heading">Shared expenses,<br><span>sorted.</span></h2><p>Every contribution counted. Every balance clear.<br>Make room for the things that matter.</p><button type="button" class="button primary" data-action="add-expense">Add an expense <svg><use href="#icon-arrow"/></svg></button></div>
+            <div class="hero-decoration" aria-hidden="true">
+              <svg viewBox="0 0 310 230" fill="none"><circle cx="158" cy="114" r="99" fill="#DCE8BF"/><circle cx="158" cy="114" r="76" stroke="#B7CA99" stroke-dasharray="4 7"/><g transform="rotate(-9 160 113)"><rect x="85" y="30" width="148" height="175" rx="16" fill="#FFFDF8" stroke="#D3DAC7"/><rect x="104" y="50" width="40" height="40" rx="11" fill="#174C3B"/><path d="m114 70 7 7 13-15" stroke="#DDEDBE" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="104" y="107" width="106" height="7" rx="3.5" fill="#DFE5DA"/><rect x="104" y="126" width="83" height="7" rx="3.5" fill="#DFE5DA"/><path d="M104 149h106" stroke="#E2E5DA"/><rect x="104" y="165" width="46" height="9" rx="4.5" fill="#174C3B"/><rect x="168" y="161" width="42" height="19" rx="9" fill="#E5EECF"/></g><circle cx="244" cy="55" r="23" fill="#174C3B"/><path d="m234 55 7 7 13-14" stroke="#E4EFCB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="65" cy="163" r="19" fill="#F0C977"/><path d="M57 163h16m-8-8v16" stroke="#6B4B1F" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+          <div id="welcome-banner" class="notice-banner"><div><strong>Make yourself at home.</strong><p>Add your roommates to start, or explore a sample khata first.</p></div><div class="button-group"><button class="button secondary small" data-action="load-demo" type="button">Try sample data</button><button class="button primary small" data-action="add-member" type="button">Add roommates</button></div></div>
+          <div class="page-intro"><div><h2>Your room at a glance</h2><p id="dashboard-period"></p></div><span class="badge neutral">All amounts in PKR</span></div>
+          <div class="stats-grid" id="dashboard-stats"></div>
+          <div class="dashboard-grid">
+            <section class="panel"><div class="panel-header"><div><h3>Recent expenses</h3><p>The latest entries in your khata</p></div><a class="text-link" href="#expenses">View all <span aria-hidden="true">↗</span></a></div><div id="recent-expenses"></div></section>
+            <section class="panel"><div class="panel-header"><div><h3>Roommate balances</h3><p>All-time balances after repayments</p></div><svg><use href="#icon-users"/></svg></div><div class="panel-body" id="dashboard-balances"></div></section>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel"><div class="panel-header"><div><h3>Where it went</h3><p id="category-period">Spending this month</p></div><svg><use href="#icon-chart"/></svg></div><div class="panel-body" id="dashboard-categories"></div></section>
+            <section class="panel"><div class="panel-header"><div><h3>A simple way to settle</h3><p>Suggested transfers to clear the balances</p></div><svg><use href="#icon-transfer"/></svg></div><div class="panel-body" id="dashboard-settlements"></div></section>
+          </div>
+        </section>
+
+        <section id="view-roommates" class="view" aria-labelledby="roommates-heading" hidden>
+          <div class="page-intro"><div><h2 id="roommates-heading">The people behind the khata</h2><p>Add your roommates and keep everyone's contribution in view.</p></div><button class="button primary" type="button" data-action="add-member"><svg><use href="#icon-plus"/></svg>Add roommate</button></div>
+          <div class="toolbar"><p class="section-note" id="member-count"></p><label class="checkbox-option"><input type="checkbox" id="show-archived"> Show archived roommates</label></div>
+          <div class="member-grid" id="members-grid"></div>
+          <div class="inline-note"><svg><use href="#icon-info"/></svg><p>When someone moves out, archive them. Their old expenses and balance stay in the khata, and you can still record repayments.</p></div>
+        </section>
+
+        <section id="view-expenses" class="view" aria-labelledby="expenses-heading" hidden>
+          <div class="page-intro"><div><h2 id="expenses-heading">Every rupee, accounted for</h2><p>Record a purchase, choose who paid, and split it among the right people.</p></div><button class="button secondary" data-action="export-expenses" type="button"><svg><use href="#icon-download"/></svg>Export CSV</button></div>
+          <section class="panel">
+            <div class="toolbar expense-toolbar">
+              <div class="field search-field"><label for="expense-search">Search expenses</label><input id="expense-search" type="search" placeholder="Search description or roommate…"></div>
+              <div class="field"><label for="expense-month">Month</label><input id="expense-month" type="month"></div>
+              <div class="field"><label for="expense-category-filter">Category</label><select id="expense-category-filter"><option value="">All categories</option></select></div>
+              <div class="field"><label for="expense-member-filter">Roommate</label><select id="expense-member-filter"><option value="">All roommates</option></select></div>
+              <button class="button ghost small" type="button" data-action="reset-filters">Clear filters</button>
+            </div>
+            <div class="panel-header"><p id="expense-count"></p><strong id="expense-filtered-total"></strong></div>
+            <div id="expenses-table"></div>
+          </section>
+        </section>
+
+        <section id="view-repayments" class="view" aria-labelledby="repayments-heading" hidden>
+          <div class="page-intro"><div><h2 id="repayments-heading">Settle up, stay friends</h2><p>A repayment moves money between roommates; it doesn't add to your spending.</p></div><button class="button primary" type="button" data-action="add-payment"><svg><use href="#icon-plus"/></svg>Record repayment</button></div>
+          <section class="panel"><div class="panel-header"><div><h3>Suggested settlements</h3><p>One possible way to clear all current balances</p></div><span class="badge neutral">All time</span></div><div class="panel-body" id="repayment-settlements"></div></section>
+          <section class="panel"><div class="panel-header"><div><h3>Repayment history</h3><p id="payment-count"></p></div><button class="button secondary small" type="button" data-action="export-payments"><svg><use href="#icon-download"/></svg>Export CSV</button></div><div id="payments-table"></div></section>
+        </section>
+
+        <section id="view-reports" class="view" aria-labelledby="reports-heading" hidden>
+          <div class="page-intro"><div><h2 id="reports-heading">Your monthly room report</h2><p>A clear summary of spending, repayments, and carried-forward balances.</p></div><div class="button-group"><button class="button secondary" type="button" data-action="export-report"><svg><use href="#icon-download"/></svg>Export CSV</button><button class="button primary" type="button" data-action="print-report"><svg><use href="#icon-print"/></svg>Print report</button></div></div>
+          <div class="report-toolbar toolbar"><div class="field"><label for="report-month">Report month</label><input id="report-month" type="month" required></div><p class="section-note">Positive balance = should receive. Negative balance = owes.</p></div>
+          <section class="panel report-overview"><div class="panel-header"><div><p class="eyebrow" id="report-hostel-name">My Hostel</p><h3 id="report-period"></h3></div><span class="badge neutral">PKR · Pakistani rupees</span></div><div class="panel-body"><div class="stats-grid" id="report-stats"></div></div></section>
+          <section class="panel"><div class="panel-header"><div><h3>Roommate statement</h3><p>Opening balance + paid − share + repayments sent − repayments received = closing balance</p></div></div><div id="report-table"></div><p class="report-note">Opening balances include all activity before this month. Closing balances include activity up to the end of this month.</p></section>
+          <div class="dashboard-grid"><section class="panel"><div class="panel-header"><h3>Spending by category</h3></div><div class="panel-body" id="report-categories"></div></section><section class="panel"><div class="panel-header"><h3>Report notes</h3></div><div class="panel-body"><p>Expenses are assigned to the month of the expense date. Repayments use their own payment date.</p><p>Archived roommates remain in the statement so historical balances stay accurate.</p><p>Amounts are calculated in whole paise. Any leftover paise from an equal split are distributed one at a time in the selected roommate order.</p></div></section></div>
+        </section>
+
+        <footer class="app-footer"><span>Hostel Khata <span aria-hidden="true">·</span> A little clarity goes a long way.</span><span>Your browser. Your records.</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="member-dialog" class="modal" aria-labelledby="member-dialog-title">
+    <form id="member-form" novalidate>
+      <div class="modal-header"><div><p class="eyebrow">THE ROOM</p><h2 id="member-dialog-title">Add roommate</h2></div><button type="button" class="button icon-button close-button" data-close aria-label="Close dialog"><svg><use href="#icon-close"/></svg></button></div>
+      <div class="modal-body"><div class="form-grid"><div class="field"><label for="member-name">Name <span aria-hidden="true">*</span></label><input id="member-name" name="name" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Ali Khan" required autofocus></div><div class="field"><label for="member-room">Room / nickname <span class="optional">(optional)</span></label><input id="member-room" name="room" type="text" maxlength="40" placeholder="e.g. Room 204"></div></div><p id="member-error" class="form-error" role="alert" hidden></p></div>
+      <div class="modal-footer"><button type="button" class="button secondary" data-close>Cancel</button><button class="button primary" type="submit">Save roommate</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="expense-dialog" class="modal wide" aria-labelledby="expense-dialog-title">
+    <form id="expense-form" novalidate>
+      <div class="modal-header"><div><p class="eyebrow">SHARED SPENDING</p><h2 id="expense-dialog-title">Add expense</h2></div><button type="button" class="button icon-button close-button" data-close aria-label="Close dialog"><svg><use href="#icon-close"/></svg></button></div>
+      <div class="modal-body">
+        <div class="form-grid two-columns">
+          <div class="field full-width"><label for="expense-title">What was it for? <span aria-hidden="true">*</span></label><input id="expense-title" type="text" maxlength="120" placeholder="e.g. Weekly groceries" required autofocus></div>
+          <div class="field"><label for="expense-amount">Total amount (PKR) <span aria-hidden="true">*</span></label><input id="expense-amount" type="text" inputmode="decimal" placeholder="0.00" required aria-describedby="amount-help"><small class="helper-text" id="amount-help">Enter rupees, with up to two decimal places.</small></div>
+          <div class="field"><label for="expense-date">Date <span aria-hidden="true">*</span></label><input id="expense-date" type="date" min="1900-01-01" max="2100-12-31" required></div>
+          <div class="field"><label for="expense-category">Category</label><select id="expense-category"></select></div>
+          <div class="field"><label for="expense-payer">Paid by <span aria-hidden="true">*</span></label><select id="expense-payer" required></select></div>
+          <fieldset class="field full-width split-fieldset"><legend>Split equally between <span aria-hidden="true">*</span></legend><div class="split-controls"><p class="helper-text">Choose only the people sharing this expense.</p><button class="button ghost small" data-action="select-all-splits" type="button">Select all</button></div><div id="expense-splits" class="checkbox-grid"></div></fieldset>
+        </div>
+        <div id="split-preview" class="split-preview" aria-live="polite"></div>
+        <p id="expense-error" class="form-error" role="alert" hidden></p>
+      </div>
+      <div class="modal-footer"><button type="button" class="button secondary" data-close>Cancel</button><button class="button primary" type="submit">Save expense</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="payment-dialog" class="modal" aria-labelledby="payment-dialog-title">
+    <form id="payment-form" novalidate>
+      <div class="modal-header"><div><p class="eyebrow">SETTLE UP</p><h2 id="payment-dialog-title">Record repayment</h2></div><button type="button" class="button icon-button close-button" data-close aria-label="Close dialog"><svg><use href="#icon-close"/></svg></button></div>
+      <div class="modal-body"><div class="form-grid two-columns">
+        <div class="field"><label for="payment-from">Who paid? <span aria-hidden="true">*</span></label><select id="payment-from" required></select></div>
+        <div class="field"><label for="payment-to">Who received it? <span aria-hidden="true">*</span></label><select id="payment-to" required></select></div>
+        <div class="field"><label for="payment-amount">Amount (PKR) <span aria-hidden="true">*</span></label><input id="payment-amount" type="text" inputmode="decimal" placeholder="0.00" required></div>
+        <div class="field"><label for="payment-date">Date <span aria-hidden="true">*</span></label><input id="payment-date" type="date" min="1900-01-01" max="2100-12-31" required></div>
+        <div class="field full-width"><label for="payment-note">Note <span class="optional">(optional)</span></label><input id="payment-note" type="text" maxlength="240" placeholder="e.g. Cash paid after dinner"></div>
+      </div><p class="helper-text">Record money that has already changed hands. This website does not send money.</p><p id="payment-error" class="form-error" role="alert" hidden></p></div>
+      <div class="modal-footer"><button type="button" class="button secondary" data-close>Cancel</button><button class="button primary" type="submit">Save repayment</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="data-dialog" class="modal wide" aria-labelledby="data-dialog-title">
+    <div class="modal-header"><div><p class="eyebrow">YOUR WORKSPACE</p><h2 id="data-dialog-title">Data & backup</h2></div><button type="button" class="button icon-button close-button" data-close aria-label="Close dialog"><svg><use href="#icon-close"/></svg></button></div>
+    <div class="modal-body">
+      <form id="settings-form"><div class="field"><label for="hostel-name">Hostel / flat name</label><div class="settings-row"><input id="hostel-name" type="text" maxlength="60" required><button class="button primary" type="submit">Save name</button></div></div></form>
+      <div class="inline-note"><svg><use href="#icon-info"/></svg><p>Records are saved only in this browser. Other devices have separate records. Download a backup before clearing browser data or moving devices.</p></div>
+      <div class="backup-summary" id="backup-summary"></div>
+      <div class="backup-actions"><div><h3>Keep a copy</h3><p>A JSON backup includes roommates, expenses, repayments, and settings.</p></div><button class="button secondary" type="button" data-action="backup"><svg><use href="#icon-download"/></svg>Download backup</button></div>
+      <div class="backup-actions"><div><h3>Restore a backup</h3><p>Choose a Hostel Khata JSON backup. You'll review it before it replaces this browser's records.</p></div><button class="button secondary" type="button" data-action="import"><svg><use href="#icon-upload"/></svg>Choose backup</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
+      <div class="backup-actions"><div><h3>Explore a sample khata</h3><p>Four roommates, shared expenses, and a repayment to show you how it works.</p></div><button class="button secondary" type="button" data-action="load-demo">Load sample data</button></div>
+      <div class="backup-actions danger-zone"><div><h3>Start a fresh khata</h3><p>Remove all records from this browser. Download a backup first if you want to keep them.</p></div><button class="button danger" type="button" data-action="reset">Clear all records</button></div>
+    </div>
+    <div class="modal-footer"><button class="button primary" type="button" data-close>Done</button></div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="modal" aria-labelledby="confirm-title">
+    <div class="modal-header"><h2 id="confirm-title">Confirm action</h2><button type="button" class="button icon-button close-button" data-close aria-label="Close dialog"><svg><use href="#icon-close"/></svg></button></div>
+    <div class="modal-body"><p id="confirm-message"></p></div><div class="modal-footer"><button class="button secondary" type="button" data-close>Cancel</button><button class="button primary" id="confirm-accept" type="button">Confirm</button></div>
+  </dialog>
+
+  <div id="toast-region" aria-live="polite" aria-atomic="false"></div>
+  <noscript><div class="warning-banner">Please enable JavaScript to use Hostel Khata. The website calculates and saves your records in your browser.</div></noscript>
+<script>
+/*
+ * Hostel Khata — accounting functions.
+ *
+ * Every amount is an INTEGER number of paise: Rs 12.50 = 1250 paise.
+ * Keeping calculations in paise prevents decimal rounding errors.
+ * This file works in a browser and in Node.js, without any packages.
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (root) root.KhataLedger = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  const MAX_AMOUNT = 100000000000;
+  const MAX_MEMBERS = 100;
+  const MAX_RECORDS = 10000;
+  const CATEGORIES = Object.freeze([
+    { id: "groceries", label: "Groceries" },
+    { id: "mess", label: "Mess & meals" },
+    { id: "rent", label: "Rent" },
+    { id: "utilities", label: "Utilities" },
+    { id: "cleaning", label: "Cleaning" },
+    { id: "transport", label: "Transport" },
+    { id: "other", label: "Other" }
+  ].map(Object.freeze));
+
+  function emptyState() {
+    return {
+      schemaVersion: 1,
+      settings: { hostelName: "My Hostel", currency: "PKR" },
+      members: [],
+      expenses: [],
+      payments: []
+    };
+  }
+
+  function fail(message) {
+    throw new Error(message);
+  }
+
+  function safeAdd(a, b) {
+    const total = a + b;
+    if (!Number.isSafeInteger(total)) fail("The total amount is too large to calculate safely.");
+    return total;
+  }
+
+  // Turn a typed rupee amount into paise without multiplying a decimal float.
+  function parseMoney(value) {
+    if (typeof value !== "string" && typeof value !== "number") {
+      fail("Enter an amount using numbers, for example 1250.50.");
+    }
+    const text = String(value).trim();
+    if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(text)) {
+      fail("Enter a non-negative amount with no more than two decimal places.");
+    }
+    const parts = text.split(".");
+    const rupees = Number(parts[0] || "0");
+    const paise = Number((parts[1] || "").padEnd(2, "0"));
+    const amount = rupees * 100 + paise;
+    if (!Number.isSafeInteger(amount) || amount > MAX_AMOUNT) {
+      fail("That amount is too large. The maximum is Rs 1,000,000,000.");
+    }
+    return amount;
+  }
+
+  function isValidDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const [year, month, day] = value.split("-").map(Number);
+    if (year < 1900 || year > 2100 || month < 1 || month > 12 || day < 1) return false;
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  }
+
+  function validAmount(value, label, allowZero) {
+    if (!Number.isSafeInteger(value) || value < (allowZero ? 0 : 1) || value > MAX_AMOUNT) {
+      fail(label + " must be a valid " + (allowZero ? "non-negative" : "positive") + " amount in paise.");
+    }
+    return value;
+  }
+
+  // Any leftover paise go to the first selected members, in selection order.
+  // Example: 100 paise / 3 people = [34, 33, 33], never 99 or 101 paise.
+  function splitEqually(amount, memberIds) {
+    validAmount(amount, "Expense amount", false);
+    if (!Array.isArray(memberIds) || memberIds.length === 0 || memberIds.length > MAX_MEMBERS) {
+      fail("Select at least one roommate to share this expense.");
+    }
+    if (memberIds.some(id => typeof id !== "string" || !id.trim() || id.length > 80)) {
+      fail("The selected roommates contain an invalid identifier.");
+    }
+    if (new Set(memberIds).size !== memberIds.length) fail("A roommate cannot appear twice in the same split.");
+    const base = Math.floor(amount / memberIds.length);
+    const remainder = amount % memberIds.length;
+    return memberIds.map((memberId, index) => ({ memberId, amount: base + (index < remainder ? 1 : 0) }));
+  }
+
+  function object(value, label) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) fail(label + " must be an object.");
+    return value;
+  }
+
+  function string(value, label, maxLength, allowEmpty) {
+    if (typeof value !== "string") fail(label + " must be text.");
+    const clean = value.trim();
+    if ((!allowEmpty && !clean) || clean.length > maxLength) {
+      fail(label + " must contain " + (allowEmpty ? "at most " : "1 to ") + maxLength + " characters.");
+    }
+    return clean;
+  }
+
+  function array(value, label, limit) {
+    if (!Array.isArray(value)) fail(label + " must be a list.");
+    if (value.length > limit) fail(label + " contains too many records (maximum " + limit + ").");
+    return value;
+  }
+
+  function date(value, label) {
+    if (!isValidDate(value)) fail(label + " must be a valid date between 1900 and 2100.");
+    return value;
+  }
+
+  function uniqueId(value, label, ids) {
+    const id = string(value, label, 80, false);
+    if (ids.has(id)) fail(label + " is duplicated.");
+    ids.add(id);
+    return id;
+  }
+
+  function reference(value, label, members) {
+    const id = string(value, label, 80, false);
+    if (!members.has(id)) fail(label + " refers to a roommate who does not exist.");
+    return id;
+  }
+
+  function timestamp(value) {
+    if (value === undefined || value === "") return "";
+    const clean = string(value, "Creation timestamp", 64, false);
+    const parsed = new Date(clean);
+    if (!Number.isFinite(parsed.getTime())) fail("A creation timestamp is invalid.");
+    return parsed.toISOString();
+  }
+
+  // Check imported data completely before replacing anything in local storage.
+  // Return a new object containing only the fields our application understands.
+  function validateState(raw) {
+    object(raw, "Backup");
+    if (raw.schemaVersion !== 1) fail("This backup uses an unsupported data version.");
+    const settings = object(raw.settings, "Settings");
+    if (settings.currency !== "PKR") fail("This website supports PKR amounts only.");
+    const state = emptyState();
+    state.settings.hostelName = string(settings.hostelName, "Hostel name", 60, false);
+
+    const memberIds = new Set();
+    state.members = array(raw.members, "Roommates", MAX_MEMBERS).map((item, index) => {
+      object(item, "Roommate " + (index + 1));
+      if (typeof item.active !== "boolean") fail("Each roommate must have a true or false active status.");
+      return {
+        id: uniqueId(item.id, "Roommate ID", memberIds),
+        name: string(item.name, "Roommate name", 60, false),
+        room: string(item.room === undefined ? "" : item.room, "Room number", 40, true),
+        active: item.active
+      };
+    });
+
+    const expenseIds = new Set();
+    const categories = new Set(CATEGORIES.map(category => category.id));
+    let monetaryVolume = 0;
+    state.expenses = array(raw.expenses, "Expenses", MAX_RECORDS).map((item, index) => {
+      object(item, "Expense " + (index + 1));
+      if (!categories.has(item.category)) fail("An expense has an unknown category.");
+      const amount = validAmount(item.amount, "Expense amount", false);
+      const splitIds = new Set();
+      const splits = array(item.splits, "Expense splits", MAX_MEMBERS).map(split => {
+        object(split, "Expense split");
+        const memberId = reference(split.memberId, "Split roommate", memberIds);
+        if (splitIds.has(memberId)) fail("An expense includes the same roommate more than once.");
+        splitIds.add(memberId);
+        return { memberId, amount: validAmount(split.amount, "Split amount", true) };
+      });
+      if (!splits.length) fail("Every expense must be shared by at least one roommate.");
+      const splitTotal = splits.reduce((total, split) => safeAdd(total, split.amount), 0);
+      if (splitTotal !== amount) fail("An expense's shares do not add up to its total amount.");
+      monetaryVolume = safeAdd(monetaryVolume, amount);
+      return {
+        id: uniqueId(item.id, "Expense ID", expenseIds),
+        date: date(item.date, "Expense date"),
+        title: string(item.title, "Expense description", 120, false),
+        category: item.category,
+        amount,
+        paidBy: reference(item.paidBy, "Expense payer", memberIds),
+        splits,
+        createdAt: timestamp(item.createdAt)
+      };
+    });
+
+    const paymentIds = new Set();
+    state.payments = array(raw.payments, "Repayments", MAX_RECORDS).map((item, index) => {
+      object(item, "Repayment " + (index + 1));
+      const from = reference(item.from, "Repayment sender", memberIds);
+      const to = reference(item.to, "Repayment receiver", memberIds);
+      if (from === to) fail("A roommate cannot make a repayment to themselves.");
+      const amount = validAmount(item.amount, "Repayment amount", false);
+      monetaryVolume = safeAdd(monetaryVolume, amount);
+      return {
+        id: uniqueId(item.id, "Repayment ID", paymentIds),
+        date: date(item.date, "Repayment date"),
+        from,
+        to,
+        amount,
+        note: string(item.note === undefined ? "" : item.note, "Repayment note", 240, true),
+        createdAt: timestamp(item.createdAt)
+      };
+    });
+    if (!Number.isSafeInteger(monetaryVolume * 2)) fail("The backup's combined amounts are too large.");
+    return state;
+  }
+
+  function matchesDates(value, options) {
+    return (!options.before || value < options.before) && (!options.through || value <= options.through);
+  }
+
+  function balances(state, options) {
+    const range = options || {};
+    if (range.before !== undefined) date(range.before, "Start date");
+    if (range.through !== undefined) date(range.through, "End date");
+    const rows = state.members.map(member => ({ memberId: member.id, paid: 0, share: 0, sent: 0, received: 0, balance: 0 }));
+    const byId = new Map(rows.map(row => [row.memberId, row]));
+    state.expenses.forEach(expense => {
+      if (!matchesDates(expense.date, range)) return;
+      const payer = byId.get(expense.paidBy);
+      if (!payer) fail("An expense payer is missing from the roommate list.");
+      payer.paid = safeAdd(payer.paid, expense.amount);
+      expense.splits.forEach(split => {
+        const participant = byId.get(split.memberId);
+        if (!participant) fail("An expense participant is missing from the roommate list.");
+        participant.share = safeAdd(participant.share, split.amount);
+      });
+    });
+    state.payments.forEach(payment => {
+      if (!matchesDates(payment.date, range)) return;
+      const sender = byId.get(payment.from);
+      const receiver = byId.get(payment.to);
+      if (!sender || !receiver) fail("A repayment roommate is missing from the roommate list.");
+      sender.sent = safeAdd(sender.sent, payment.amount);
+      receiver.received = safeAdd(receiver.received, payment.amount);
+    });
+    rows.forEach(row => {
+      // Positive: should receive money. Negative: still owes money.
+      row.balance = safeAdd(safeAdd(row.paid, -row.share), safeAdd(row.sent, -row.received));
+    });
+    return rows;
+  }
+
+  // One simple settlement plan. It is not a record of a payment already made.
+  function settlements(state) {
+    const rows = balances(state);
+    const debtors = rows.filter(row => row.balance < 0).map(row => ({ id: row.memberId, amount: -row.balance }));
+    const creditors = rows.filter(row => row.balance > 0).map(row => ({ id: row.memberId, amount: row.balance }));
+    const byAmount = (a, b) => b.amount - a.amount || a.id.localeCompare(b.id);
+    debtors.sort(byAmount);
+    creditors.sort(byAmount);
+    const result = [];
+    let debtorIndex = 0;
+    let creditorIndex = 0;
+    while (debtorIndex < debtors.length && creditorIndex < creditors.length) {
+      const debtor = debtors[debtorIndex];
+      const creditor = creditors[creditorIndex];
+      const amount = Math.min(debtor.amount, creditor.amount);
+      result.push({ from: debtor.id, to: creditor.id, amount });
+      debtor.amount -= amount;
+      creditor.amount -= amount;
+      if (debtor.amount === 0) debtorIndex += 1;
+      if (creditor.amount === 0) creditorIndex += 1;
+    }
+    if (debtorIndex !== debtors.length || creditorIndex !== creditors.length) {
+      fail("The balances do not add up to zero. Check the expense shares.");
+    }
+    return result;
+  }
+
+  function monthlyReport(state, month) {
+    if (typeof month !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) fail("Choose a valid month.");
+    const firstDay = month + "-01";
+    date(firstDay, "Report month");
+    const [year, monthNumber] = month.split("-").map(Number);
+    const lastDayNumber = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+    const lastDay = month + "-" + lastDayNumber;
+    const openingRows = balances(state, { before: firstDay });
+    const closingRows = balances(state, { through: lastDay });
+    const openingById = new Map(openingRows.map(row => [row.memberId, row]));
+    const expenses = state.expenses.filter(item => item.date >= firstDay && item.date <= lastDay);
+    const payments = state.payments.filter(item => item.date >= firstDay && item.date <= lastDay);
+    return {
+      month,
+      expenseTotal: expenses.reduce((total, expense) => safeAdd(total, expense.amount), 0),
+      paymentTotal: payments.reduce((total, payment) => safeAdd(total, payment.amount), 0),
+      expenseCount: expenses.length,
+      paymentCount: payments.length,
+      rows: closingRows.map(closing => {
+        const opening = openingById.get(closing.memberId);
+        return {
+          memberId: closing.memberId,
+          opening: opening.balance,
+          paid: closing.paid - opening.paid,
+          share: closing.share - opening.share,
+          sent: closing.sent - opening.sent,
+          received: closing.received - opening.received,
+          closing: closing.balance
+        };
+      }),
+      categories: CATEGORIES.map(category => ({
+        id: category.id,
+        label: category.label,
+        amount: expenses.filter(expense => expense.category === category.id).reduce((total, expense) => safeAdd(total, expense.amount), 0)
+      }))
+    };
+  }
+
+  return Object.freeze({
+    CATEGORIES,
+    MAX_AMOUNT,
+    emptyState,
+    parseMoney,
+    isValidDate,
+    splitEqually,
+    validateState,
+    balances,
+    settlements,
+    monthlyReport
+  });
+});
+
+</script>
+<script>
+/*
+ * Hostel Khata — page rendering, forms, browser storage, and downloads.
+ * Start with ledger.js to understand the calculations, then read this file.
+ * No framework, server, account, payment gateway, or external API is used.
+ */
+(function () {
+  "use strict";
+
+  const Ledger = window.KhataLedger;
+  const STORAGE_KEY = "hostel-khata-v1";
+  const $ = id => document.getElementById(id);
+  const views = {
+    dashboard: "Dashboard", roommates: "Roommates", expenses: "Expenses",
+    repayments: "Repayments", reports: "Monthly reports"
+  };
+  let state = Ledger.emptyState();
+  let lastSavedText = null;
+  let memoryOnly = false;
+  let unreadableData = false;
+  let pendingExternalChange = false;
+  let confirmAction = null;
+  let currentView = "dashboard";
+
+  // ---------- Small formatting and DOM helpers ----------
+
+  function today() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function thisMonth() { return today().slice(0, 7); }
+
+  function uid(prefix) {
+    const random = window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    return `${prefix}-${random}`;
+  }
+
+  // All user-entered text is escaped before it is inserted into HTML.
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
+  }
+
+  function icon(name, className = "") {
+    return `<svg class="${className}" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
+  }
+
+  function money(amount, signed = false) {
+    const sign = amount < 0 ? "−" : signed && amount > 0 ? "+" : "";
+    const value = new Intl.NumberFormat("en-PK", {
+      minimumFractionDigits: Math.abs(amount) % 100 ? 2 : 0,
+      maximumFractionDigits: 2
+    }).format(Math.abs(amount) / 100);
+    return `${sign}Rs ${value}`;
+  }
+
+  function rupees(amount) { return (amount / 100).toFixed(2); }
+  function balanceClass(amount) { return amount > 0 ? "positive" : amount < 0 ? "negative" : "neutral"; }
+  function balanceLabel(amount) { return amount > 0 ? "Should receive" : amount < 0 ? "Owes" : "All settled"; }
+  function member(id) { return state.members.find(person => person.id === id); }
+  function memberName(id) { return member(id)?.name || "Unknown roommate"; }
+  function categoryLabel(id) { return Ledger.CATEGORIES.find(category => category.id === id)?.label || "Other"; }
+  function dateLabel(value) { return new Date(`${value}T12:00:00`).toLocaleDateString("en-PK", { day: "numeric", month: "short", year: "numeric" }); }
+  function monthLabel(value) { return new Date(`${value}-01T12:00:00`).toLocaleDateString("en-PK", { month: "long", year: "numeric" }); }
+  function validMonth(value) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(value) && Ledger.isValidDate(`${value}-01`); }
+
+  function avatar(person) {
+    const initials = person.name.trim().split(/\s+/).slice(0, 2).map(word => [...word][0]).join("").toUpperCase();
+    const color = Math.max(0, state.members.findIndex(item => item.id === person.id)) % 6;
+    return `<span class="avatar tone-${color}" aria-hidden="true">${escapeHTML(initials)}</span>`;
+  }
+
+  function personHTML(person) {
+    return `${avatar(person)}<span class="person-meta"><span class="person-name">${escapeHTML(person.name)}</span><span class="person-subtitle">${escapeHTML(person.room || "Roommate")}${person.active ? "" : " · Archived"}</span></span>`;
+  }
+
+  function emptyHTML(symbol, title, description, action = "", label = "") {
+    return `<div class="empty-state"><span class="empty-icon">${icon(symbol)}</span><h3>${escapeHTML(title)}</h3><p>${escapeHTML(description)}</p>${action ? `<button class="button secondary small" type="button" data-action="${action}">${escapeHTML(label)}</button>` : ""}</div>`;
+  }
+
+  function toast(message, isError = false) {
+    const element = document.createElement("div");
+    element.className = `toast${isError ? " error" : ""}`;
+    element.setAttribute("role", isError ? "alert" : "status");
+    element.textContent = message;
+    // Native dialogs sit above the rest of the page, including fixed toasts.
+    // Put feedback inside the active dialog so backup/settings errors stay visible.
+    const openDialogs = [...document.querySelectorAll("dialog[open]")];
+    const activeDialog = openDialogs[openDialogs.length - 1];
+    if (activeDialog) {
+      element.classList.add("dialog-toast");
+      activeDialog.querySelector(".modal-body").prepend(element);
+      element.scrollIntoView({ block: "nearest" });
+    } else $("toast-region").append(element);
+    setTimeout(() => element.remove(), isError ? 7000 : 4500);
+  }
+
+  function warning(message) {
+    $("storage-warning").textContent = message;
+    $("storage-warning").hidden = !message;
+  }
+
+  function formError(id, message = "") {
+    $(id).textContent = message;
+    $(id).hidden = !message;
+  }
+
+  function closeDialogs() {
+    document.querySelectorAll("dialog[open]").forEach(dialog => dialog.close());
+  }
+
+  function showDialog(id) {
+    const dialog = $(id);
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function askConfirmation(title, message, label, action, danger = false) {
+    $("confirm-title").textContent = title;
+    $("confirm-message").textContent = message;
+    $("confirm-accept").textContent = label;
+    $("confirm-accept").className = `button ${danger ? "danger" : "primary"}`;
+    confirmAction = action;
+    showDialog("confirm-dialog");
+  }
+
+  // ---------- Storage: only publish a change after validation and a successful write ----------
+
+  function loadState() {
+    try {
+      lastSavedText = localStorage.getItem(STORAGE_KEY);
+      if (lastSavedText) {
+        try { state = Ledger.validateState(JSON.parse(lastSavedText)); }
+        catch (error) {
+          unreadableData = true;
+          warning("Your existing saved records could not be read. Data & backup can download a recovery copy. Restore a valid backup or explicitly clear the khata to continue.");
+        }
+      }
+    } catch (error) {
+      memoryOnly = true;
+      warning("This browser is blocking local storage. You can use the khata during this visit, but download a backup before closing or reloading the page.");
+    }
+  }
+
+  function cloneState() { return JSON.parse(JSON.stringify(state)); }
+
+  function commit(next, allowRecovery = false) {
+    const checked = Ledger.validateState(next);
+    if (unreadableData && !allowRecovery) throw new Error("Existing records need recovery. Download a recovery copy or restore a backup in Data & backup first.");
+    if (!memoryOnly) {
+      const existing = localStorage.getItem(STORAGE_KEY);
+      if (existing !== lastSavedText) {
+        pendingExternalChange = true;
+        throw new Error("The khata changed in another tab. Close this form and reopen it to use the latest records. Your change has not been saved.");
+      }
+      const serialized = JSON.stringify(checked);
+      try { localStorage.setItem(STORAGE_KEY, serialized); }
+      catch (error) { throw new Error("This browser could not save the change. Your previous records are unchanged. Download a backup and check available browser storage."); }
+      lastSavedText = serialized;
+    }
+    state = checked;
+    unreadableData = false;
+    if (!memoryOnly) warning("");
+    renderAll();
+  }
+
+  function refreshExternalState() {
+    if (!pendingExternalChange || document.querySelector("dialog[open]")) return;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      const checked = saved ? Ledger.validateState(JSON.parse(saved)) : Ledger.emptyState();
+      state = checked;
+      lastSavedText = saved;
+      pendingExternalChange = false;
+      unreadableData = false;
+      warning("");
+      renderAll();
+      toast("Loaded the latest records from your other tab.");
+    } catch (error) { warning("Another tab changed the saved data, but it could not be read. Your current view has been kept. Use Data & backup to keep a copy."); }
+  }
+
+  // ---------- Rendering ----------
+
+  function stat(label, value, foot, symbol) {
+    return `<div class="stat-card"><span class="stat-label">${escapeHTML(label)}</span><span class="stat-icon">${icon(symbol)}</span><strong class="stat-value">${escapeHTML(value)}</strong><span class="stat-foot">${escapeHTML(foot)}</span></div>`;
+  }
+
+  function categoryHTML(categories) {
+    const visible = categories.filter(category => category.amount > 0);
+    const total = visible.reduce((sum, category) => sum + category.amount, 0);
+    if (!visible.length) return emptyHTML("chart", "A fresh page", "Add an expense to see how your spending is divided.");
+    return `<div class="category-list">${visible.map((category, index) => `<div class="category-item"><div class="category-row"><span>${escapeHTML(category.label)}</span><span>${money(category.amount)} <small>(${Math.round(category.amount / total * 100)}%)</small></span></div><div class="category-track" aria-hidden="true"><div class="category-fill tone-${index % 7}" style="width:${category.amount / total * 100}%"></div></div></div>`).join("")}</div>`;
+  }
+
+  function settlementHTML() {
+    const transfers = Ledger.settlements(state);
+    if (!state.members.length) return emptyHTML("users", "Your room starts here", "Add roommates, then record your first shared expense.", "add-member", "Add roommate");
+    if (!transfers.length) return emptyHTML("check", "Everyone is settled", "No outstanding balances in your khata.");
+    return `<div class="settlement-list">${transfers.map(transfer => `<div class="settlement-card"><div class="settlement-people"><strong>${escapeHTML(memberName(transfer.from))}</strong><span class="helper-text">pays ${escapeHTML(memberName(transfer.to))}</span></div><span class="settlement-amount amount">${money(transfer.amount)}</span><button class="button secondary small" type="button" data-action="settle" data-from="${escapeHTML(transfer.from)}" data-to="${escapeHTML(transfer.to)}" data-amount="${transfer.amount}" aria-label="Record ${escapeHTML(memberName(transfer.from))}'s repayment to ${escapeHTML(memberName(transfer.to))}">Record</button></div>`).join("")}</div>`;
+  }
+
+  function renderDashboard() {
+    const report = Ledger.monthlyReport(state, thisMonth());
+    const allBalances = Ledger.balances(state);
+    const outstanding = allBalances.reduce((sum, row) => sum + Math.max(0, row.balance), 0);
+    $("welcome-banner").hidden = state.members.length > 0 || unreadableData;
+    $("dashboard-period").textContent = `${monthLabel(thisMonth())} · A little clarity for shared living.`;
+    $("category-period").textContent = `Spending in ${monthLabel(thisMonth())}`;
+    $("dashboard-stats").innerHTML =
+      stat("Spent this month", money(report.expenseTotal), `${report.expenseCount} expense${report.expenseCount === 1 ? "" : "s"} recorded`, "wallet") +
+      stat("Active roommates", String(state.members.filter(person => person.active).length), `${state.members.length} in your khata, including archived`, "users") +
+      stat("Still to settle", money(outstanding), "All-time outstanding balances", "transfer") +
+      stat("Repaid this month", money(report.paymentTotal), `${report.paymentCount} repayment${report.paymentCount === 1 ? "" : "s"} recorded`, "check");
+    const latest = [...state.expenses].sort(sortRecent).slice(0, 5);
+    $("recent-expenses").innerHTML = latest.length ? `<div class="table-wrap"><table class="data-table"><caption class="sr-only">Five most recent expenses</caption><thead><tr><th>Expense</th><th>Paid by</th><th class="numeric">Amount</th></tr></thead><tbody>${latest.map(expense => `<tr><td><span class="cell-title">${escapeHTML(expense.title)}</span><small>${escapeHTML(categoryLabel(expense.category))} · ${dateLabel(expense.date)}</small></td><td>${escapeHTML(memberName(expense.paidBy))}</td><td class="numeric amount">${money(expense.amount)}</td></tr>`).join("")}</tbody></table></div>` : emptyHTML("receipt", "No expenses yet", "Your shared purchases will appear here.", "add-expense", "Add first expense");
+    const visibleBalances = allBalances.filter(row => member(row.memberId).active || row.balance !== 0);
+    $("dashboard-balances").innerHTML = visibleBalances.length ? `<div class="balance-list">${visibleBalances.map(row => `<div class="balance-row">${personHTML(member(row.memberId))}<span class="balance-amount ${balanceClass(row.balance)}">${money(Math.abs(row.balance))}<small>${balanceLabel(row.balance)}</small></span></div>`).join("")}</div>` : emptyHTML("users", "Meet your roommates", "Add everyone who shares your room's expenses.", "add-member", "Add roommate");
+    $("dashboard-categories").innerHTML = categoryHTML(report.categories);
+    $("dashboard-settlements").innerHTML = settlementHTML();
+  }
+
+  function hasHistory(id) {
+    return state.expenses.some(expense => expense.paidBy === id || expense.splits.some(split => split.memberId === id)) || state.payments.some(payment => payment.from === id || payment.to === id);
+  }
+
+  function renderMembers() {
+    const showArchived = $("show-archived").checked;
+    const visible = state.members.filter(person => showArchived || person.active);
+    const balances = new Map(Ledger.balances(state).map(row => [row.memberId, row]));
+    const activeCount = state.members.filter(person => person.active).length;
+    $("member-count").textContent = `${activeCount} active · ${state.members.length - activeCount} archived`;
+    $("members-grid").innerHTML = visible.length ? visible.map(person => {
+      const row = balances.get(person.id);
+      return `<article class="member-card${person.active ? "" : " archived"}"><div class="member-header">${personHTML(person)}<button class="button icon-button" type="button" data-action="edit-member" data-id="${escapeHTML(person.id)}" aria-label="Edit ${escapeHTML(person.name)}">${icon("edit")}</button></div><div class="member-stats"><div><span class="helper-text">Total paid for expenses</span><strong>${money(row.paid)}</strong></div><div><span class="helper-text">Share of expenses</span><strong>${money(row.share)}</strong></div></div><div class="member-balance"><span class="badge ${balanceClass(row.balance)}">${balanceLabel(row.balance)}</span><strong class="amount ${balanceClass(row.balance)}">${money(Math.abs(row.balance))}</strong></div><div class="member-actions"><button class="button ghost small" type="button" data-action="toggle-member" data-id="${escapeHTML(person.id)}">${icon("archive")}${person.active ? "Archive" : "Restore"}</button>${!hasHistory(person.id) ? `<button class="button ghost small" type="button" data-action="delete-member" data-id="${escapeHTML(person.id)}">Remove</button>` : ""}</div></article>`;
+    }).join("") : emptyHTML("users", state.members.length ? "No active roommates" : "A room is better together", state.members.length ? "Show archived roommates to restore one, or add someone new." : "Start by adding the people who share your expenses.", "add-member", "Add roommate");
+  }
+
+  function sortRecent(a, b) { return b.date.localeCompare(a.date) || (b.createdAt || "").localeCompare(a.createdAt || ""); }
+
+  function filteredExpenses() {
+    const query = $("expense-search").value.trim().toLowerCase();
+    const month = $("expense-month").value;
+    const category = $("expense-category-filter").value;
+    const person = $("expense-member-filter").value;
+    return state.expenses.filter(expense => {
+      const text = [expense.title, categoryLabel(expense.category), memberName(expense.paidBy), ...expense.splits.map(split => memberName(split.memberId))].join(" ").toLowerCase();
+      return (!query || text.includes(query)) && (!month || expense.date.startsWith(month)) && (!category || category === expense.category) && (!person || expense.paidBy === person || expense.splits.some(split => split.memberId === person));
+    }).sort(sortRecent);
+  }
+
+  function rowActions(type, id, title) {
+    return `<div class="row-actions"><button class="button icon-button" data-action="edit-${type}" data-id="${escapeHTML(id)}" type="button" aria-label="Edit ${escapeHTML(title)}">${icon("edit")}</button><button class="button icon-button danger" data-action="delete-${type}" data-id="${escapeHTML(id)}" type="button" aria-label="Delete ${escapeHTML(title)}">${icon("trash")}</button></div>`;
+  }
+
+  function renderExpenses() {
+    const expenses = filteredExpenses();
+    $("expense-count").textContent = `${expenses.length} of ${state.expenses.length} expense${state.expenses.length === 1 ? "" : "s"}`;
+    $("expense-filtered-total").textContent = money(expenses.reduce((sum, expense) => sum + expense.amount, 0));
+    if (!expenses.length) {
+      $("expenses-table").innerHTML = state.expenses.length ? emptyHTML("search", "No matching expenses", "Try another search or clear the filters.", "reset-filters", "Clear filters") : emptyHTML("receipt", "Your khata is ready", "Record rent, groceries, mess meals, or anything else you share.", "add-expense", "Add expense");
+      return;
+    }
+    $("expenses-table").innerHTML = `<div class="table-wrap"><table class="data-table"><caption class="sr-only">Shared expenses</caption><thead><tr><th>Date</th><th>Expense</th><th>Paid by</th><th>Split between</th><th class="numeric">Amount</th><th class="numeric">Actions</th></tr></thead><tbody>${expenses.map(expense => `<tr><td class="date">${dateLabel(expense.date)}</td><td><span class="cell-title">${escapeHTML(expense.title)}</span><span class="cell-subtitle">${escapeHTML(categoryLabel(expense.category))}</span></td><td>${escapeHTML(memberName(expense.paidBy))}</td><td><span class="cell-subtitle">${expense.splits.map(split => `${escapeHTML(memberName(split.memberId))}: ${money(split.amount)}`).join("<br>")}</span></td><td class="numeric amount">${money(expense.amount)}</td><td>${rowActions("expense", expense.id, expense.title)}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+
+  function renderPayments() {
+    $("repayment-settlements").innerHTML = settlementHTML();
+    $("payment-count").textContent = `${state.payments.length} repayment${state.payments.length === 1 ? "" : "s"} recorded`;
+    $("payments-table").innerHTML = state.payments.length ? `<div class="table-wrap"><table class="data-table"><caption class="sr-only">Repayment history</caption><thead><tr><th>Date</th><th>Paid by</th><th>Received by</th><th>Note</th><th class="numeric">Amount</th><th class="numeric">Actions</th></tr></thead><tbody>${[...state.payments].sort(sortRecent).map(payment => `<tr><td class="date">${dateLabel(payment.date)}</td><td>${escapeHTML(memberName(payment.from))}</td><td>${escapeHTML(memberName(payment.to))}</td><td><span class="cell-subtitle">${escapeHTML(payment.note || "—")}</span></td><td class="numeric amount">${money(payment.amount)}</td><td>${rowActions("payment", payment.id, `repayment from ${memberName(payment.from)}`)}</td></tr>`).join("")}</tbody></table></div>` : emptyHTML("transfer", "No repayments yet", "When someone pays a roommate back, record it here.", "add-payment", "Record repayment");
+  }
+
+  function reportData() {
+    const month = $("report-month").value;
+    return Ledger.monthlyReport(state, validMonth(month) ? month : thisMonth());
+  }
+
+  function renderReport() {
+    const report = reportData();
+    $("report-hostel-name").textContent = state.settings.hostelName;
+    $("report-period").textContent = monthLabel(report.month);
+    $("report-stats").innerHTML = stat("Shared spending", money(report.expenseTotal), "Expenses dated in this month", "wallet") + stat("Repayments", money(report.paymentTotal), "Transfers dated in this month", "transfer") + stat("Expense entries", String(report.expenseCount), "Rent, groceries, mess, and more", "receipt") + stat("Closing amount to settle", money(report.rows.reduce((sum, row) => sum + Math.max(0, row.closing), 0)), "Includes balances from earlier months", "chart");
+    $("report-categories").innerHTML = categoryHTML(report.categories);
+    $("report-table").innerHTML = report.rows.length ? `<div class="table-wrap"><table class="data-table report-data"><caption class="sr-only">Monthly roommate statement for ${monthLabel(report.month)}</caption><thead><tr><th>Roommate</th><th class="numeric">Opening</th><th class="numeric">Paid</th><th class="numeric">Share</th><th class="numeric">Sent</th><th class="numeric">Received</th><th class="numeric">Closing</th></tr></thead><tbody>${report.rows.map(row => `<tr><td><span class="cell-title">${escapeHTML(memberName(row.memberId))}</span>${member(row.memberId).active ? "" : "<small>Archived</small>"}</td><td class="numeric amount ${balanceClass(row.opening)}">${money(row.opening, true)}</td><td class="numeric amount">${money(row.paid)}</td><td class="numeric amount">${money(row.share)}</td><td class="numeric amount">${money(row.sent)}</td><td class="numeric amount">${money(row.received)}</td><td class="numeric amount ${balanceClass(row.closing)}">${money(row.closing, true)}</td></tr>`).join("")}</tbody><tfoot><tr><td>Household total</td><td class="numeric amount">Rs 0</td><td class="numeric amount">${money(report.expenseTotal)}</td><td class="numeric amount">${money(report.expenseTotal)}</td><td class="numeric amount">${money(report.paymentTotal)}</td><td class="numeric amount">${money(report.paymentTotal)}</td><td class="numeric amount">Rs 0</td></tr></tfoot></table></div>` : emptyHTML("chart", "No roommates to report on", "Add your roommates to start your monthly statement.");
+  }
+
+  function renderDataSummary() {
+    $("sidebar-hostel-name").textContent = state.settings.hostelName;
+    $("storage-label").textContent = memoryOnly ? "Temporary · download a backup" : unreadableData ? "Recovery needed" : "Saved on this browser";
+    $("backup-summary").innerHTML = `<div><strong>${state.members.length}</strong><span>Roommates</span></div><div><strong>${state.expenses.length}</strong><span>Expenses</span></div><div><strong>${state.payments.length}</strong><span>Repayments</span></div>`;
+  }
+
+  function refreshMemberFilter() {
+    const selected = $("expense-member-filter").value;
+    $("expense-member-filter").innerHTML = '<option value="">All roommates</option>' + state.members.map(person => `<option value="${escapeHTML(person.id)}">${escapeHTML(person.name)}${person.active ? "" : " (archived)"}</option>`).join("");
+    $("expense-member-filter").value = state.members.some(person => person.id === selected) ? selected : "";
+  }
+
+  function renderAll() {
+    refreshMemberFilter();
+    renderDashboard(); renderMembers(); renderExpenses(); renderPayments(); renderReport(); renderDataSummary();
+  }
+
+  function route() {
+    const requested = location.hash.slice(1);
+    currentView = Object.hasOwn(views, requested) ? requested : "dashboard";
+    document.querySelectorAll(".view").forEach(view => { view.hidden = view.id !== `view-${currentView}`; });
+    document.querySelectorAll(".nav-link").forEach(link => {
+      const active = link.dataset.view === currentView;
+      link.classList.toggle("active", active);
+      if (active) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
+    });
+    $("page-title").textContent = views[currentView];
+    document.title = `${views[currentView]} · Hostel Khata`;
+  }
+
+  // ---------- Roommate, expense, and repayment forms ----------
+
+  function openMember(id = "") {
+    const person = id ? member(id) : null;
+    if (id && !person) return;
+    $("member-form").reset();
+    $("member-form").dataset.editId = id;
+    $("member-dialog-title").textContent = person ? "Edit roommate" : "Add roommate";
+    $("member-name").value = person?.name || "";
+    $("member-room").value = person?.room || "";
+    formError("member-error");
+    showDialog("member-dialog");
+  }
+
+  function saveMember(event) {
+    event.preventDefault();
+    formError("member-error");
+    if (!$("member-form").reportValidity()) return;
+    try {
+      const id = $("member-form").dataset.editId;
+      const next = cloneState();
+      const details = { name: $("member-name").value.trim(), room: $("member-room").value.trim() };
+      if (id) {
+        const existing = next.members.find(person => person.id === id);
+        if (!existing) throw new Error("This roommate no longer exists. Close the form and try again.");
+        Object.assign(existing, details);
+      } else next.members.push({ id: uid("member"), ...details, active: true });
+      commit(next);
+      $("member-dialog").close();
+      toast(id ? "Roommate updated." : "Roommate added. You're ready to share expenses.");
+    } catch (error) { formError("member-error", error.message); }
+  }
+
+  function memberOptions(people, selected = "") {
+    return people.map(person => `<option value="${escapeHTML(person.id)}"${person.id === selected ? " selected" : ""}>${escapeHTML(person.name)}${person.room ? ` — ${escapeHTML(person.room)}` : ""}${person.active ? "" : " (archived)"}</option>`).join("");
+  }
+
+  function openExpense(id = "") {
+    const existing = id ? state.expenses.find(expense => expense.id === id) : null;
+    if (id && !existing) return;
+    const people = state.members.filter(person => person.active || existing && (existing.paidBy === person.id || existing.splits.some(split => split.memberId === person.id)));
+    if (!people.length) {
+      toast("Add or restore a roommate before recording an expense.");
+      openMember();
+      return;
+    }
+    $("expense-form").reset();
+    $("expense-form").dataset.editId = id;
+    $("expense-dialog-title").textContent = existing ? "Edit expense" : "Add expense";
+    $("expense-title").value = existing?.title || "";
+    $("expense-amount").value = existing ? rupees(existing.amount) : "";
+    $("expense-date").value = existing?.date || today();
+    $("expense-category").value = existing?.category || "groceries";
+    $("expense-payer").innerHTML = memberOptions(people, existing?.paidBy || people[0].id);
+    const selected = new Set(existing ? existing.splits.map(split => split.memberId) : people.map(person => person.id));
+    $("expense-splits").innerHTML = people.map(person => `<label class="checkbox-option"><input type="checkbox" name="split-members" value="${escapeHTML(person.id)}"${selected.has(person.id) ? " checked" : ""}><span>${escapeHTML(person.name)}${person.active ? "" : " (archived)"}</span></label>`).join("");
+    formError("expense-error");
+    updateSplitPreview();
+    showDialog("expense-dialog");
+  }
+
+  function selectedSplitIds() {
+    return [...$("expense-splits").querySelectorAll('input[type="checkbox"]:checked')].map(input => input.value);
+  }
+
+  function updateSplitPreview() {
+    try {
+      const amount = Ledger.parseMoney($("expense-amount").value);
+      if (amount <= 0) throw new Error("Enter a positive amount to preview everyone's share.");
+      const splits = Ledger.splitEqually(amount, selectedSplitIds());
+      $("split-preview").innerHTML = `<h3>Everyone's share</h3>${splits.map(split => `<div class="split-row"><span>${escapeHTML(memberName(split.memberId))}</span><span>${money(split.amount)}</span></div>`).join("")}<div class="split-row"><strong>Total</strong><strong>${money(amount)}</strong></div>`;
+    } catch (error) {
+      $("split-preview").textContent = $("expense-amount").value ? error.message : "Enter an amount and choose roommates to preview the split.";
+    }
+  }
+
+  function saveExpense(event) {
+    event.preventDefault();
+    formError("expense-error");
+    if (!$("expense-form").reportValidity()) return;
+    try {
+      const amount = Ledger.parseMoney($("expense-amount").value);
+      if (amount <= 0) throw new Error("The expense amount must be greater than zero.");
+      const id = $("expense-form").dataset.editId;
+      const next = cloneState();
+      const index = id ? next.expenses.findIndex(expense => expense.id === id) : -1;
+      if (id && index < 0) throw new Error("This expense no longer exists. Close the form and try again.");
+      const expense = {
+        id: id || uid("expense"),
+        date: $("expense-date").value,
+        title: $("expense-title").value.trim(),
+        category: $("expense-category").value,
+        amount,
+        paidBy: $("expense-payer").value,
+        splits: Ledger.splitEqually(amount, selectedSplitIds()),
+        createdAt: index >= 0 ? next.expenses[index].createdAt : new Date().toISOString()
+      };
+      if (index >= 0) next.expenses[index] = expense; else next.expenses.push(expense);
+      commit(next);
+      $("expense-dialog").close();
+      toast(id ? "Expense updated. All balances have been recalculated." : "Expense added and split between your roommates.");
+    } catch (error) { formError("expense-error", error.message); }
+  }
+
+  function openPayment(id = "", suggestion = null) {
+    if (state.members.length < 2) {
+      toast("Add at least two roommates before recording a repayment.");
+      openMember();
+      return;
+    }
+    const existing = id ? state.payments.find(payment => payment.id === id) : null;
+    if (id && !existing) return;
+    $("payment-form").reset();
+    $("payment-form").dataset.editId = id;
+    $("payment-dialog-title").textContent = existing ? "Edit repayment" : "Record repayment";
+    const firstSuggestion = suggestion || Ledger.settlements(state)[0];
+    const from = existing?.from || firstSuggestion?.from || state.members[0].id;
+    const to = existing?.to || firstSuggestion?.to || state.members.find(person => person.id !== from).id;
+    $("payment-from").innerHTML = memberOptions(state.members, from);
+    $("payment-to").innerHTML = memberOptions(state.members, to);
+    $("payment-amount").value = existing ? rupees(existing.amount) : suggestion ? rupees(suggestion.amount) : "";
+    $("payment-date").value = existing?.date || today();
+    $("payment-note").value = existing?.note || "";
+    formError("payment-error");
+    showDialog("payment-dialog");
+  }
+
+  function savePayment(event) {
+    event.preventDefault();
+    formError("payment-error");
+    if (!$("payment-form").reportValidity()) return;
+    try {
+      const amount = Ledger.parseMoney($("payment-amount").value);
+      if (amount <= 0) throw new Error("The repayment amount must be greater than zero.");
+      if ($("payment-from").value === $("payment-to").value) throw new Error("Choose two different roommates for a repayment.");
+      const id = $("payment-form").dataset.editId;
+      const next = cloneState();
+      const index = id ? next.payments.findIndex(payment => payment.id === id) : -1;
+      if (id && index < 0) throw new Error("This repayment no longer exists. Close the form and try again.");
+      const payment = {
+        id: id || uid("payment"), date: $("payment-date").value,
+        from: $("payment-from").value, to: $("payment-to").value,
+        amount, note: $("payment-note").value.trim(),
+        createdAt: index >= 0 ? next.payments[index].createdAt : new Date().toISOString()
+      };
+      if (index >= 0) next.payments[index] = payment; else next.payments.push(payment);
+      commit(next);
+      $("payment-dialog").close();
+      toast(id ? "Repayment updated." : "Repayment recorded. Balances are up to date.");
+    } catch (error) { formError("payment-error", error.message); }
+  }
+
+  function toggleMember(id) {
+    const person = member(id);
+    if (!person) return;
+    const change = () => {
+      const next = cloneState();
+      const saved = next.members.find(item => item.id === id);
+      saved.active = !saved.active;
+      commit(next);
+      toast(saved.active ? "Roommate restored." : "Roommate archived. Their history is preserved.");
+    };
+    if (person.active) askConfirmation("Archive roommate?", `${person.name} will be excluded from new expenses. Existing expenses, repayments, and balances will stay unchanged.`, "Archive roommate", change);
+    else change();
+  }
+
+  function deleteRecord(type, id) {
+    if (type === "member") {
+      const person = member(id);
+      if (!person) return;
+      if (hasHistory(id)) throw new Error("This roommate has transaction history. Archive them to preserve those records.");
+      askConfirmation("Remove roommate?", `Remove ${person.name} from the khata? They have no expenses or repayments.`, "Remove roommate", () => {
+        const next = cloneState(); next.members = next.members.filter(item => item.id !== id); commit(next); toast("Roommate removed.");
+      }, true);
+      return;
+    }
+    const key = type === "expense" ? "expenses" : "payments";
+    const record = state[key].find(item => item.id === id);
+    if (!record) return;
+    askConfirmation(`Delete ${type === "expense" ? "expense" : "repayment"}?`, `This removes ${type === "expense" ? record.title : "the repayment"} (${money(record.amount)}). Roommate balances and monthly reports will be recalculated.`, "Delete record", () => {
+      const next = cloneState(); next[key] = next[key].filter(item => item.id !== id); commit(next); toast("Record deleted and balances recalculated.");
+    }, true);
+  }
+
+  // ---------- Backups and spreadsheet exports ----------
+
+  function download(filename, content, type) {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.hidden = true;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 20000);
+  }
+
+  function backup() {
+    if (unreadableData && lastSavedText) {
+      download(`hostel-khata-recovery-${today()}.json`, lastSavedText, "application/json");
+      toast("Recovery copy downloaded. It contains the original unreadable records.");
+      return;
+    }
+    const backupData = { app: "Hostel Khata", exportedAt: new Date().toISOString(), data: state };
+    download(`hostel-khata-backup-${today()}.json`, JSON.stringify(backupData, null, 2), "application/json");
+    toast("Backup downloaded. Keep it somewhere safe.");
+  }
+
+  async function importBackup(event) {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      if (file.size > 10 * 1024 * 1024) throw new Error("Choose a backup smaller than 10 MB.");
+      const raw = JSON.parse((await file.text()).replace(/^\uFEFF/, ""));
+      const candidate = Ledger.validateState(raw && raw.app === "Hostel Khata" ? raw.data : raw);
+      askConfirmation("Restore this backup?", `${candidate.settings.hostelName}: ${candidate.members.length} roommates, ${candidate.expenses.length} expenses, and ${candidate.payments.length} repayments. This will replace the khata in this browser. Download your current backup first if you want to keep it.`, "Restore backup", () => {
+        commit(candidate, true);
+        resetFilters();
+        closeDialogs();
+        toast("Backup restored successfully.");
+      });
+    } catch (error) {
+      toast(error instanceof SyntaxError ? "This file is not valid JSON. Choose a Hostel Khata backup." : error.message, true);
+    }
+  }
+
+  // Protect text cells from being interpreted as spreadsheet formulas.
+  function csvCell(value) {
+    let text = String(value ?? "");
+    if (typeof value === "string" && /^[\s]*[=+\-@]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+
+  function exportCSV(filename, rows) {
+    download(filename, "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n"), "text/csv;charset=utf-8");
+  }
+
+  function exportExpenses() {
+    const expenses = filteredExpenses();
+    if (!expenses.length) return toast("There are no expenses to export with these filters.");
+    const rows = [["Expense ID", "Date", "Description", "Category", "Paid by", "Expense total (PKR, repeated)", "Participant", "Participant share (PKR)"]];
+    expenses.forEach(expense => expense.splits.forEach(split => rows.push([
+      expense.id, expense.date, expense.title, categoryLabel(expense.category), memberName(expense.paidBy),
+      expense.amount / 100, memberName(split.memberId), split.amount / 100
+    ])));
+    exportCSV(`hostel-khata-expenses-${today()}.csv`, rows);
+    toast("Expense CSV downloaded. Each row represents one roommate's share.");
+  }
+
+  function exportPayments() {
+    if (!state.payments.length) return toast("Record a repayment before exporting repayment history.");
+    const rows = [["Repayment ID", "Date", "Paid by", "Received by", "Amount (PKR)", "Note"]];
+    [...state.payments].sort(sortRecent).forEach(payment => rows.push([payment.id, payment.date, memberName(payment.from), memberName(payment.to), payment.amount / 100, payment.note]));
+    exportCSV(`hostel-khata-repayments-${today()}.csv`, rows);
+    toast("Repayment CSV downloaded.");
+  }
+
+  function exportReport() {
+    const report = reportData();
+    const rows = [["Hostel", state.settings.hostelName], ["Month", report.month], ["Currency", "PKR"], [], ["Roommate", "Opening balance", "Expenses paid", "Expense share", "Repayments sent", "Repayments received", "Closing balance"]];
+    report.rows.forEach(row => rows.push([memberName(row.memberId), row.opening / 100, row.paid / 100, row.share / 100, row.sent / 100, row.received / 100, row.closing / 100]));
+    rows.push(["Household total", 0, report.expenseTotal / 100, report.expenseTotal / 100, report.paymentTotal / 100, report.paymentTotal / 100, 0]);
+    exportCSV(`hostel-khata-report-${report.month}.csv`, rows);
+    toast("Monthly report CSV downloaded.");
+  }
+
+  // ---------- Sample data and workspace actions ----------
+
+  function makeSampleState() {
+    const sample = Ledger.emptyState();
+    sample.settings.hostelName = "Room 204 · Sample";
+    sample.members = ["Ali", "Bilal", "Hassan", "Usman"].map((name, index) => ({ id: `sample-member-${index + 1}`, name, room: "Room 204", active: true }));
+    const ids = sample.members.map(person => person.id);
+    const current = new Date();
+    const dateFor = day => `${thisMonth()}-${String(Math.min(day, current.getDate())).padStart(2, "0")}`;
+    const previous = new Date(current.getFullYear(), current.getMonth() - 1, 25);
+    const previousDate = `${previous.getFullYear()}-${String(previous.getMonth() + 1).padStart(2, "0")}-25`;
+    const add = (title, category, amount, paidBy, people, date) => sample.expenses.push({
+      id: `sample-expense-${sample.expenses.length + 1}`, title, category,
+      amount, paidBy, splits: Ledger.splitEqually(amount, people), date,
+      createdAt: `${date}T09:00:00.000Z`
+    });
+    add("Previous month's shared rent", "rent", 400000, ids[2], ids, previousDate);
+    add("Weekly groceries", "groceries", 660000, ids[0], ids, dateFor(2));
+    add("Mess contribution", "mess", 320000, ids[1], ids, dateFor(4));
+    add("Electricity & internet", "utilities", 210000, ids[2], ids, dateFor(7));
+    add("Shared rickshaw ride", "transport", 70000, ids[3], [ids[1], ids[3]], dateFor(9));
+    add("Drinking water refill", "groceries", 120000, ids[0], ids, dateFor(12));
+    sample.payments.push({ id: "sample-payment-1", date: dateFor(12), from: ids[1], to: ids[0], amount: 60000, note: "Cash repayment", createdAt: `${dateFor(12)}T12:00:00.000Z` });
+    return sample;
+  }
+
+  function loadDemo() {
+    const apply = () => {
+      commit(makeSampleState(), true);
+      resetFilters();
+      $("report-month").value = thisMonth();
+      renderReport();
+      closeDialogs();
+      location.hash = "dashboard";
+      toast("Sample khata loaded. Explore the pages or edit any entry.");
+    };
+    if (unreadableData || state.members.length || state.expenses.length || state.payments.length) {
+      askConfirmation("Replace this khata with sample data?", "Your current records will be replaced by four sample roommates and their transactions. Download a backup first if you want to keep your existing khata.", "Load sample data", apply);
+    } else apply();
+  }
+
+  function resetKhata() {
+    askConfirmation("Clear all records?", "This removes all roommates, expenses, repayments, and the hostel name from this browser. Download a backup first if you want to keep them.", "Clear all records", () => {
+      commit(Ledger.emptyState(), true);
+      resetFilters();
+      $("show-archived").checked = false;
+      $("report-month").value = thisMonth();
+      renderAll();
+      closeDialogs();
+      location.hash = "dashboard";
+      toast("Your khata is clear. Add roommates to start again.");
+    }, true);
+  }
+
+  function resetFilters() {
+    ["expense-search", "expense-month", "expense-category-filter", "expense-member-filter"].forEach(id => { $(id).value = ""; });
+    renderExpenses();
+  }
+
+  function openData() {
+    $("hostel-name").value = state.settings.hostelName;
+    renderDataSummary();
+    showDialog("data-dialog");
+  }
+
+  function handleAction(button) {
+    const { action, id } = button.dataset;
+    switch (action) {
+      case "add-member": return openMember();
+      case "edit-member": return openMember(id);
+      case "toggle-member": return toggleMember(id);
+      case "delete-member": return deleteRecord("member", id);
+      case "add-expense": return openExpense();
+      case "edit-expense": return openExpense(id);
+      case "delete-expense": return deleteRecord("expense", id);
+      case "add-payment": return openPayment();
+      case "edit-payment": return openPayment(id);
+      case "delete-payment": return deleteRecord("payment", id);
+      case "settle": return openPayment("", { from: button.dataset.from, to: button.dataset.to, amount: Number(button.dataset.amount) });
+      case "select-all-splits":
+        $("expense-splits").querySelectorAll("input").forEach(input => { input.checked = true; });
+        return updateSplitPreview();
+      case "reset-filters": return resetFilters();
+      case "open-data": return openData();
+      case "backup": return backup();
+      case "import": return $("import-file").click();
+      case "export-expenses": return exportExpenses();
+      case "export-payments": return exportPayments();
+      case "export-report": return exportReport();
+      case "load-demo": return loadDemo();
+      case "reset": return resetKhata();
+      case "print-report": renderReport(); return window.print();
+      default: return undefined;
+    }
+  }
+
+  // ---------- Startup and event listeners ----------
+
+  function start() {
+    loadState();
+    $("today-label").textContent = new Date().toLocaleDateString("en-PK", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const options = Ledger.CATEGORIES.map(category => `<option value="${category.id}">${escapeHTML(category.label)}</option>`).join("");
+    $("expense-category").innerHTML = options;
+    $("expense-category-filter").innerHTML = '<option value="">All categories</option>' + options;
+    $("report-month").value = thisMonth();
+    ["expense-month", "report-month"].forEach(id => { $(id).min = "1900-01"; $(id).max = "2100-12"; });
+
+    $("member-form").addEventListener("submit", saveMember);
+    $("expense-form").addEventListener("submit", saveExpense);
+    $("payment-form").addEventListener("submit", savePayment);
+    $("expense-amount").addEventListener("input", updateSplitPreview);
+    $("expense-splits").addEventListener("change", updateSplitPreview);
+    $("show-archived").addEventListener("change", renderMembers);
+    $("expense-search").addEventListener("input", renderExpenses);
+    ["expense-month", "expense-category-filter", "expense-member-filter"].forEach(id => $(id).addEventListener("change", renderExpenses));
+    $("report-month").addEventListener("change", () => {
+      if (!validMonth($("report-month").value)) {
+        $("report-month").value = thisMonth();
+        toast("Choose a month between January 1900 and December 2100.", true);
+      }
+      renderReport();
+    });
+    $("import-file").addEventListener("change", importBackup);
+    $("settings-form").addEventListener("submit", event => {
+      event.preventDefault();
+      try {
+        const next = cloneState();
+        next.settings.hostelName = $("hostel-name").value.trim();
+        commit(next);
+        toast("Hostel name updated.");
+      } catch (error) { toast(error.message, true); }
+    });
+
+    document.addEventListener("click", event => {
+      const closeButton = event.target.closest("[data-close]");
+      if (closeButton) return closeButton.closest("dialog").close();
+      const button = event.target.closest("[data-action]");
+      if (button && !button.disabled) {
+        try { handleAction(button); }
+        catch (error) { toast(error.message, true); }
+      }
+    });
+    $("confirm-accept").addEventListener("click", () => {
+      const action = confirmAction;
+      confirmAction = null;
+      $("confirm-dialog").close();
+      try { if (action) action(); }
+      catch (error) { toast(error.message, true); }
+    });
+    $("confirm-dialog").addEventListener("close", () => { confirmAction = null; });
+    document.querySelectorAll("dialog").forEach(dialog => dialog.addEventListener("close", refreshExternalState));
+    window.addEventListener("hashchange", route);
+    window.addEventListener("storage", event => {
+      if (memoryOnly || event.key !== STORAGE_KEY && event.key !== null) return;
+      pendingExternalChange = true;
+      if (document.querySelector("dialog[open]")) warning("Your khata changed in another tab. Close open forms to load those changes before making another edit.");
+      else refreshExternalState();
+    });
+    renderAll();
+    route();
+  }
+
+  start();
+})();
+
+</script>
+</body>
+</html>
